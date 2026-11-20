@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Wilson K. Choi, Senior Software Engineer</title>
+  <title>Wilson K. Choi, Senior Software Engineer, Backend &amp; AI</title>
   <meta name="description"
-    content="Senior engineer with 15+ years building scalable backend systems. Rebuilt a legacy VoIP stack into the company&#39;s primary revenue platform, led fraud-detection engineering, and built MLOps pipelines deploying ML models to production on AWS SageMaker. Now building AI systems end to end: cross-harness agent tooling suite, AI-native knowledge base with retrieval-augmented chat, and applications on AWS Bedrock." />
+    content="Senior engineer with 15+ years of production Python and a career built on picking up new domains: API backends, SMPP messaging, data warehouse ETL, latency optimization, VoIP platforms, cross-team initiatives, and ML model deployment. Led a squad of 4 engineers in fraud detection, cut latency of the Risk Scoring API (rules plus an XGBoost model) from 300ms to 50ms, and contributed to the MLOps pipeline that deploys ML models to AWS SageMaker, adding load testing, model-serving observability, and nightly regression builds. Since 2025, building LLM applications end to end with AI coding agents: retrieval-augmented chat checked by an evaluation set, a remote MCP server, and parallel Textract and Bedrock Nova extraction pipelines orchestrated by Step Functions." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -546,7 +546,7 @@
       <div class="max-w-5xl mx-auto text-center">
         <div class="reveal">
           <span class="inline-block font-mono text-xs tracking-widest text-accent uppercase mb-6">
-            Senior Software Engineer
+            Senior Software Engineer, Backend &amp; AI
           </span>
         </div>
         <h1
@@ -555,7 +555,7 @@
           Wilson K. Choi
         </h1>
         <p class="reveal hero-subtitle text-base sm:text-lg md:text-xl text-muted max-w-2xl mx-auto leading-relaxed mb-8 sm:mb-10"
-          style="transition-delay: 0.16s;"><span class="accent-gradient-text font-semibold">Senior engineer</span> with 15+ years building scalable backend systems. Rebuilt a legacy VoIP stack into the company&#39;s primary revenue platform, led fraud-detection engineering, and built MLOps pipelines deploying ML models to production on AWS SageMaker. Now building AI systems end to end: cross-harness agent tooling suite, AI-native knowledge base with retrieval-augmented chat, and applications on AWS Bedrock.</p>
+          style="transition-delay: 0.16s;"><span class="accent-gradient-text font-semibold">Senior engineer</span> with 15+ years of production Python and a career built on picking up new domains: API backends, SMPP messaging, data warehouse ETL, latency optimization, VoIP platforms, cross-team initiatives, and ML model deployment. Led a squad of 4 engineers in fraud detection, cut latency of the Risk Scoring API (rules plus an XGBoost model) from 300ms to 50ms, and contributed to the MLOps pipeline that deploys ML models to AWS SageMaker, adding load testing, model-serving observability, and nightly regression builds. Since 2025, building LLM applications end to end with AI coding agents: retrieval-augmented chat checked by an evaluation set, a remote MCP server, and parallel Textract and Bedrock Nova extraction pipelines orchestrated by Step Functions.</p>
         <div class="reveal flex flex-wrap items-center justify-center gap-4 text-sm" style="transition-delay: 0.24s;">
           <span class="text-muted">Laguna Beach, CA</span>
           <span style="color: var(--separator);">|</span>
@@ -603,7 +603,7 @@
             </div>
             <h3 class="text-sm font-semibold text-fg mb-2">Core Strengths</h3>
             <p class="text-sm text-muted leading-relaxed">
-              Distributed Systems, Hybrid Cloud, VoIP/telephony, fraud detection, MLOps pipelines, cross-team technical leadership.
+              Backend and distributed systems, latency optimization, ML model deployment and serving on AWS, LLM integration, <span class="text-fg">RAG</span> and evaluation, AI-assisted development, cross-team technical leadership.
             </p>
           </div>
           
@@ -645,7 +645,7 @@
                 </li>
                 
                 <li class="text-base text-muted leading-normal">
-                  <span class="text-fg font-medium">LagunaBeach.md:</span> Built and run lagunabeach.md, an AI-native knowledge base for my town. It is an <span class="text-fg">Astro</span> static site on <span class="text-fg">GitHub Pages</span> backed by <span class="text-fg">Cloudflare Workers</span> and a shared library. Its chat answers only from the site's own articles: a build step embeds every chunk with <span class="text-fg">bge-m3</span> on <span class="text-fg">Workers AI</span> into a quantized vector file, the Worker ranks each question against it, and anything the articles do not cover is declined instead of guessed. The same content is served to AI clients through a remote <span class="text-fg">MCP</span> server, llms.txt, and raw Markdown endpoints.
+                  <span class="text-fg font-medium">LagunaBeach.md:</span> Built and run lagunabeach.md, an AI-native knowledge base for my town. It is an <span class="text-fg">Astro</span> static site on <span class="text-fg">GitHub Pages</span> backed by <span class="text-fg">Cloudflare Workers</span> and a shared library. Its chat answers only from the site's own articles: a build step embeds every chunk with <span class="text-fg">bge-m3</span> on <span class="text-fg">Workers AI</span> into a quantized vector file, the Worker ranks each question against it, and anything the articles do not cover is declined instead of guessed. The same content is served to AI clients through a remote <span class="text-fg">MCP</span> server, llms.txt, and raw Markdown endpoints. Specified an evaluation set run against the deployed chat (single-article, cross-article, and must-refuse questions, with every cited URL checked) to catch ungrounded answers.
                 </li>
                 
                 <li class="text-base text-muted leading-normal">
@@ -752,11 +752,11 @@
             <ul class="space-y-2 list-disc pl-5 marker:text-accent">
               
               <li class="text-base text-muted leading-normal">
-                <span class="text-fg font-medium">Performance Engineering:</span> Reduced Risk Scoring API latency from 300ms to 50ms (-83%) by optimizing data retrieval logic and implementing a multi-layer caching strategy.
+                <span class="text-fg font-medium">Performance Engineering:</span> Reduced latency of the Risk Scoring API (rules-based logic combined with an <span class="text-fg">XGBoost</span> model) from 300ms to 50ms (-83%) by optimizing data retrieval logic and implementing a multi-layer caching strategy.
               </li>
               
               <li class="text-base text-muted leading-normal">
-                <span class="text-fg font-medium">Data Pipeline:</span> Managed the <span class="text-fg">ETL</span> pipeline processing millions of daily transactions, serving as the backbone for the company's "Phone Number Intelligence" product.
+                <span class="text-fg font-medium">Data Pipeline:</span> Helped the DBA extend the warehouse <span class="text-fg">ETL</span> for the "Phone Number Intelligence" product, which processes millions of daily transactions, with risk-score-specific <span class="text-fg">ETL</span> and a <span class="text-fg">reverse <span class="text-fg">ETL</span></span> that copies recent warehouse data back to the transactional database for low-latency fraud-model queries.
               </li>
               
               <li class="text-base text-muted leading-normal">
@@ -778,7 +778,7 @@
               </li>
               
               <li class="text-base text-muted leading-normal">
-                <span class="text-fg font-medium">Data Warehouse:</span> Collaborated with DBAs to design and implement <span class="text-fg">OLTP/OLAP</span> systems and <span class="text-fg">ETL</span> processes, improving reporting capabilities for the sales and business intelligence teams.
+                <span class="text-fg font-medium">Data Warehouse:</span> Built, tested, and deployed most (80%+) of the <span class="text-fg">stored procedures</span> in the <span class="text-fg"><span class="text-fg">SQL</span> Server</span> <span class="text-fg">data warehouse</span> <span class="text-fg">ETL</span> for the sales and business intelligence teams, after onboarding from the chief DBA who owned the warehouse: <span class="text-fg">SSIS</span> packages and <span class="text-fg">stored procedures</span> aggregating transactions across business dimensions; day-partitioned tables for OLAP query performance; and partition switching so each aggregate loads idempotently. The <span class="text-fg">ETL</span> grew to ~100 <span class="text-fg">stored procedures</span> and ~60 steps of hand-written <span class="text-fg">T-<span class="text-fg">SQL</span></span> (CTEs, window functions, PIVOT).
               </li>
               
             </ul>
@@ -860,11 +860,48 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-4 grid-flow-row-dense">
           <div class="reveal spotlight-card themed-card rounded-2xl p-6 md:col-span-2">
             <span class="font-mono text-xs tracking-widest text-accent uppercase">Languages</span>
-            <div class="mt-5 mb-1">
-              <span class="text-lg font-semibold text-fg" style="border-bottom: 2px solid var(--accent); padding-bottom: 2px;">Python</span>
+            <div class="flex flex-wrap gap-2 mt-4">
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Python</span>
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">SQL</span>
             </div>
           </div>
-          <div class="reveal spotlight-card themed-card rounded-2xl p-6 sm:col-span-2 md:col-span-4" style="transition-delay: 0.12s;">
+          <div class="reveal spotlight-card themed-card rounded-2xl p-6 sm:col-span-2 md:col-span-3" style="transition-delay: 0.12s;">
+            <span class="font-mono text-xs tracking-widest text-accent uppercase">Databases</span>
+            <div class="flex flex-wrap gap-2 mt-4">
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Microsoft SQL Server</span>
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Cassandra</span>
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">DynamoDB</span>
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Redis</span>
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">ElasticSearch</span>
+            </div>
+          </div>
+          <div class="reveal spotlight-card themed-card rounded-2xl p-6 sm:col-span-2 md:col-span-4" style="transition-delay: 0.16s;">
+            <span class="font-mono text-xs tracking-widest text-accent uppercase">AI Engineering &amp; Agentic Tools</span>
+            <div class="flex flex-wrap gap-2 mt-4">
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">RAG</span>
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">LLM evaluation sets</span>
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Model Context Protocol</span>
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">agentic workflows</span>
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Claude Code</span>
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">OpenAI Codex</span>
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Kiro</span>
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">prompt engineering</span>
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">AWS Bedrock</span>
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">vector embeddings</span>
+            </div>
+          </div>
+          <div class="reveal spotlight-card themed-card rounded-2xl p-6 sm:col-span-2 md:col-span-3" style="transition-delay: 0.20s;">
+            <span class="font-mono text-xs tracking-widest text-accent uppercase">MLOps</span>
+            <div class="flex flex-wrap gap-2 mt-4">
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Model Registry</span>
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Inference Recommender</span>
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Endpoints</span>
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">scikit-learn</span>
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Parquet</span>
+              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Joblib</span>
+            </div>
+          </div>
+          <div class="reveal spotlight-card themed-card rounded-2xl p-6 sm:col-span-2 md:col-span-4" style="transition-delay: 0.24s;">
             <span class="font-mono text-xs tracking-widest text-accent uppercase">Cloud &amp; Infrastructure</span>
             <div class="flex flex-wrap gap-2 mt-4">
               <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">AWS SageMaker</span>
@@ -879,18 +916,7 @@
               <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Cloudflare</span>
             </div>
           </div>
-          <div class="reveal spotlight-card themed-card rounded-2xl p-6 sm:col-span-2 md:col-span-3" style="transition-delay: 0.16s;">
-            <span class="font-mono text-xs tracking-widest text-accent uppercase">MLOps</span>
-            <div class="flex flex-wrap gap-2 mt-4">
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Model Registry</span>
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Inference Recommender</span>
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Endpoints</span>
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">scikit-learn</span>
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Parquet</span>
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Joblib</span>
-            </div>
-          </div>
-          <div class="reveal spotlight-card themed-card rounded-2xl p-6 sm:col-span-2 md:col-span-3" style="transition-delay: 0.20s;">
+          <div class="reveal spotlight-card themed-card rounded-2xl p-6 sm:col-span-2 md:col-span-3" style="transition-delay: 0.28s;">
             <span class="font-mono text-xs tracking-widest text-accent uppercase">CI/CD &amp; Observability</span>
             <div class="flex flex-wrap gap-2 mt-4">
               <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Jenkins</span>
@@ -900,17 +926,7 @@
               <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">CloudWatch</span>
             </div>
           </div>
-          <div class="reveal spotlight-card themed-card rounded-2xl p-6 sm:col-span-2 md:col-span-3" style="transition-delay: 0.24s;">
-            <span class="font-mono text-xs tracking-widest text-accent uppercase">Databases</span>
-            <div class="flex flex-wrap gap-2 mt-4">
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">MSSQL</span>
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Cassandra</span>
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">DynamoDB</span>
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Redis</span>
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">ElasticSearch</span>
-            </div>
-          </div>
-          <div class="reveal spotlight-card themed-card rounded-2xl p-6 sm:col-span-2 md:col-span-3" style="transition-delay: 0.28s;">
+          <div class="reveal spotlight-card themed-card rounded-2xl p-6 sm:col-span-2 md:col-span-3" style="transition-delay: 0.32s;">
             <span class="font-mono text-xs tracking-widest text-accent uppercase">Telephony &amp; Protocols</span>
             <div class="flex flex-wrap gap-2 mt-4">
               <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">FreeSwitch</span>
@@ -919,21 +935,6 @@
               <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">SIP/VoIP</span>
               <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Kannel</span>
               <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">gRPC</span>
-            </div>
-          </div>
-          <div class="reveal spotlight-card themed-card rounded-2xl p-6 sm:col-span-2 md:col-span-4" style="transition-delay: 0.32s;">
-            <span class="font-mono text-xs tracking-widest text-accent uppercase">AI Engineering &amp; Agentic Tools</span>
-            <div class="flex flex-wrap gap-2 mt-4">
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">RAG</span>
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">vector embeddings</span>
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Model Context Protocol</span>
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">agentic workflows</span>
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">prompt engineering</span>
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Claude Code</span>
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">OpenAI Codex</span>
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">AWS Bedrock</span>
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">AgentCore</span>
-              <span class="skill-pill px-3 py-1.5 rounded-full text-xs text-fg">Strands</span>
             </div>
           </div>
           <div class="reveal spotlight-card themed-card rounded-2xl p-6 sm:col-span-2 md:col-span-3" style="transition-delay: 0.36s;">
@@ -1043,7 +1044,7 @@
             </div>
             <h3 class="text-lg font-semibold text-fg mb-2 group-hover:text-accent transition-colors">NovaScan</h3>
             <p class="text-sm text-muted leading-relaxed mb-4">
-              AI-powered receipt scanner. Dual OCR pipeline (<span class="text-fg">Amazon Textract</span> + <span class="text-fg">Bedrock Nova</span> multimodal) orchestrated by <span class="text-fg">Step Functions</span>, passwordless <span class="text-fg">Cognito</span> auth, <span class="text-fg">DynamoDB</span> single-table design, and full <span class="text-fg">CDK</span> infrastructure. Built end to end with agentic_development_workflow, my earlier agent workflow plugin and the predecessor to agent-toolkit.
+              AI-powered receipt scanner. Designed two extraction pipelines that <span class="text-fg">Step Functions</span> runs in parallel (Textract OCR structured by <span class="text-fg">Bedrock Nova</span>, and Nova multimodal alone), with a ranking step that keeps the better result and prompt-injection checks on user-defined categories. Passwordless <span class="text-fg">Cognito</span> auth, <span class="text-fg">DynamoDB</span> single-table design, and full <span class="text-fg">CDK</span> infrastructure. Built end to end with agentic_development_workflow, my earlier agent workflow plugin and the predecessor to agent-toolkit.
             </p>
             <div class="flex flex-wrap gap-1.5">
               
