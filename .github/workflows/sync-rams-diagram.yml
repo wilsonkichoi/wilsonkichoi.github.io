@@ -1,0 +1,64 @@
+name: Sync Rams architecture diagram
+
+# Keeps rams-architecture.html the same as docs/architecture.html on the main
+# branch of wilsonkichoi/thurston-rams, where the diagram is edited.
+# That repo is public, so this needs no secrets or tokens beyond the one
+# GitHub gives every workflow run.
+
+on:
+  schedule:
+    - cron: "17 13 * * *" # once a day, about 5:17 AM Pacific (13:17 UTC)
+  workflow_dispatch: # the "Run workflow" button on the Actions tab
+
+concurrency:
+  group: sync-rams-diagram
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # to commit the updated copy to this repo
+    steps:
+      # Actions pinned to exact commits (tags can be moved; a commit can't).
+      - name: Check out this site
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Fetch the diagram from thurston-rams (main)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: wilsonkichoi/thurston-rams
+          ref: main
+          path: .rams-source
+          sparse-checkout: docs/architecture.html
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Copy it over and commit only if it changed
+        run: |
+          set -euo pipefail
+          src=.rams-source/docs/architecture.html
+          dest=rams-architecture.html
+
+          # Never publish a missing, empty or cut-off file.
+          if [ ! -s "$src" ] || ! grep -qi '</html>' "$src"; then
+            echo "::error::$src is missing or does not look like a whole HTML page. Nothing was changed."
+            exit 1
+          fi
+
+          source_commit=$(git -C .rams-source rev-parse --short HEAD)
+          cp "$src" "$dest"
+          rm -rf .rams-source
+
+          if git diff --quiet -- "$dest"; then
+            echo "Already up to date with thurston-rams@$source_commit. Nothing to commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$dest"
+          git commit -m "Sync Rams architecture diagram from thurston-rams@$source_commit"
+          # Another deploy may have pushed in the meantime.
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
