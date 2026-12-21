@@ -67,9 +67,9 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
   <div class="stage">
     <figure>
 <!-- architecture.svg: start. A copy, made by docs/sync-diagram.mjs. Do not edit it here. -->
-<svg xmlns="http://www.w3.org/2000/svg" class="hk-arch" viewBox="0 0 1248 1132" role="img" aria-labelledby="hk-arch-title hk-arch-desc">
+<svg xmlns="http://www.w3.org/2000/svg" class="hk-arch" viewBox="0 0 1248 1152" role="img" aria-labelledby="hk-arch-title hk-arch-desc">
   <title id="hk-arch-title">huddle-kit on AWS: architecture</title>
-  <desc id="hk-arch-desc">People reach the site through Amazon CloudFront, which signs every request to one AWS Lambda function. The function reads and writes a private Amazon S3 bucket and two Amazon DynamoDB tables, asks Amazon Cognito to email sign-in codes (Cognito asks a second Lambda function, the sign-up gate, before it creates an account), publishes chat messages to AWS AppSync Events, which delivers them to browsers over a WebSocket after a third Lambda function has checked who may listen, and asks Amazon Bedrock (a guardrail, the Amazon Nova Micro model and a Knowledge Base on Amazon S3 Vectors) for the team helper. Amazon CloudWatch keeps logs and a dashboard, AWS Budgets emails an alert, and AWS CloudFormation creates everything from one stack.</desc>
+  <desc id="hk-arch-desc">People reach the site through Amazon CloudFront, which signs every request to one AWS Lambda function. The function reads and writes a private Amazon S3 bucket and two Amazon DynamoDB tables, asks Amazon Cognito to email sign-in codes (Cognito asks a second Lambda function, the sign-up gate, before it creates an account), publishes chat messages to AWS AppSync Events, which delivers them to browsers over a WebSocket after a third Lambda function has checked who may listen, and asks Amazon Bedrock (a guardrail, the Amazon Nova Micro model and a Knowledge Base on Amazon S3 Vectors) for the team helper. Amazon CloudWatch keeps logs and a dashboard, and its alarms watch how many requests reach CloudFront: in a flood they start a fourth Lambda function, the flood switch, which disables the distribution and enables it again later, checked once an hour by an Amazon EventBridge rule. Alerts reach the first coach by email through an Amazon SNS topic and from AWS Budgets. AWS CloudFormation creates everything from one stack.</desc>
   <!-- The picture of the stack in template.yaml. Read docs/DIAGRAM.md before changing it.
        docs/architecture.html carries a copy of this file: after a change, run "node docs/sync-diagram.mjs". -->
   <style>
@@ -123,18 +123,22 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
     <symbol id="i-logs" viewBox="0 0 48 48"><path fill="#e7157b" fill-rule="evenodd" d="M29.5 17c-3.258 0-6.03 2.092-7.062 5h2.169a5.5 5.5 0 0 1 4.893-3c3.032 0 5.5 2.467 5.5 5.5S32.532 30 29.5 30a5.49 5.49 0 0 1-4.24-2h-2.388a7.5 7.5 0 0 0 6.628 4c4.136 0 7.5-3.364 7.5-7.5S33.636 17 29.5 17M2 33h13v-2H2zm0-15h13v-2H2zm0 8h27v-2H2zm41.843 9.738-5.025-4.525a11.5 11.5 0 0 1-1.403 1.608l4.997 4.508a1.073 1.073 0 0 0 1.51-.08 1.075 1.075 0 0 0-.08-1.51m1.566 2.85a3.07 3.07 0 0 1-2.284 1.012 3.06 3.06 0 0 1-2.051-.785l-5.24-4.726A11.43 11.43 0 0 1 29.5 36c-5.12 0-9.467-3.366-10.951-8h2.128c1.397 3.51 4.822 6 8.823 6 5.238 0 9.5-4.262 9.5-9.5S34.738 15 29.5 15c-4.372 0-8.054 2.973-9.155 7h-2.063c1.146-5.143 5.737-9 11.218-9C35.84 13 41 18.158 41 24.5c0 1.777-.417 3.455-1.141 4.96l5.324 4.794a3.08 3.08 0 0 1 .226 4.334M1.999 41h19v-2H2zm0-31h21V8H2z"/></symbol>
     <symbol id="i-masked-log" viewBox="0 0 48 48"><path fill="#e7157b" fill-rule="evenodd" d="M31.999 30.972h.002c.534 0 1.035-.208 1.412-.584.379-.378.587-.88.587-1.415v-.001a1.98 1.98 0 0 0-.584-1.414 1.99 1.99 0 0 0-1.415-.586h-.002c-.534 0-1.035.208-1.412.584a2.001 2.001 0 0 0 1.412 3.416M31 36.973V32.83c-1.72-.447-3-2-3-3.859a3.98 3.98 0 0 1 1.173-2.829 3.97 3.97 0 0 1 2.824-1.17h.005c1.068 0 2.073.417 2.829 1.173A3.97 3.97 0 0 1 36 28.974a3.97 3.97 0 0 1-1.173 2.829A3.95 3.95 0 0 1 33 32.831v4.142zm-6.019-16.999 14.053.006-.001-6.988a6.91 6.91 0 0 0-2.025-4.918A6.95 6.95 0 0 0 32.061 6h-.022c-1.861 0-3.62.733-4.955 2.065-1.333 1.33-2.07 3.08-2.076 4.926zM46 20.982l-.009 20.991a1 1 0 0 1-1 1L19 42.963a1 1 0 0 1-1-1.001l.004-12.99h2L20 40.963l23.991.009L44 21.981l-23.993-.009-.001 1h-2l.001-2a1 1 0 0 1 1-1l3.974.001.027-6.989c.008-2.378.953-4.628 2.664-6.334A8.96 8.96 0 0 1 32.038 4h.029a8.94 8.94 0 0 1 6.362 2.666 8.9 8.9 0 0 1 2.604 6.329l.001 6.985 3.966.002a1 1 0 0 1 1 1M2 34.973h12v-2H2zm0-16.001h12v-2H2zm0 8h23.999v-2H2zm0 16.001h13.999v-2H2zm0-32.001h15.999v-2H2z"/></symbol>
     <symbol id="i-role" viewBox="0 0 48 48"><path fill="#dd344c" fill-rule="evenodd" d="M44.083 32.581a72.853 72.853 0 0 0-2.082.191l-.168.018c-1.765.182-3.763.387-4.714.257-.594-.085-1.688-.56-2.848-1.063-1.966-.852-4.414-1.914-6.627-2.084-3.046-.234-8.31.34-11.703 1.931-1.962-.088-3.782-.616-5.196-1.488a46 46 0 0 1-.012-.649c0-4.136 1.938-8.015 5.32-10.65a15.2 15.2 0 0 1 7.66-2.052c6.12 0 11.553 3.617 13.672 8.942h-.813c-.814 0-1.496.576-1.663 1.34l-.412-.156c-2.03-.783-4.813-1.854-8.031-1.663-4.705.276-7.02.56-8.843 1.08l.549 1.924c1.668-.477 3.868-.74 8.41-1.008 2.785-.158 5.338.818 7.195 1.533.395.153.752.286 1.09.407v.205c0 .939.766 1.704 1.705 1.704h3.647c.937 0 1.7-.762 1.704-1.698l.354-.032a176 176 0 0 0 1.595-.151l.21-.021zM9.799 34.249c-2.65.363-4.742.039-5.608-.496.525-.371 1.71-.89 2.544-1.254a44 44 0 0 0 2.16-1.004c1.154.879 2.583 1.538 4.165 1.931-.915.368-2.048.658-3.261.823M36.868 29.3h3.055v-1.366h-3.055zM26.586 13c8.368 0 15.396 6.295 16.43 14.492q-.43.042-.912.086l-.185.016a1.704 1.704 0 0 0-1.7-1.66h-.711c-2.201-6.477-8.576-10.942-15.795-10.942-2.674 0-5.29.612-7.641 1.775q.024-.022.046-.042A16.6 16.6 0 0 1 26.586 13m18.94 14.794a1.6 1.6 0 0 0-.497-.298C43.983 18.185 36.049 11 26.586 11a18.6 18.6 0 0 0-11.732 4.175 18.5 18.5 0 0 0-6.85 14.406c0 .041.004.082.004.123-.667.335-1.372.655-2.073.962-2.136.934-3.68 1.608-3.91 2.826-.057.309-.067.914.52 1.502 1.038 1.037 3.028 1.409 5.05 1.409.842 0 1.688-.064 2.474-.172 1.339-.182 3.839-.673 5.536-1.915 2.678-1.941 8.733-2.667 11.886-2.422 1.879.145 4.155 1.132 5.985 1.925 1.396.607 2.5 1.085 3.366 1.208 1.19.163 3.136-.037 5.195-.248l.173-.017a63 63 0 0 1 1.592-.151c.215-.021.428-.036.712-.056.88-.062 1.569-.8 1.569-1.68v-3.829c0-.478-.202-.934-.556-1.252"/></symbol>
+    <symbol id="i-alarm" viewBox="0 0 48 48"><path fill="#e7157b" fill-rule="evenodd" d="M41.425 40.668h-6.788V19.83c2.185.695 4.602.695 6.788 0zm.57-23.208a9.27 9.27 0 0 1-7.928 0 1 1 0 0 0-1.43.902v23.306a1 1 0 0 0 1 1h8.788a1 1 0 0 0 1-1V18.361a1 1 0 0 0-1.43-.902M38.03 4a5.157 5.157 0 0 1 5.152 5.152 5.16 5.16 0 0 1-5.152 5.152 5.157 5.157 0 0 1-5.151-5.152A5.157 5.157 0 0 1 38.03 4m0 12.304a7.16 7.16 0 0 0 7.152-7.152C45.183 5.209 41.975 2 38.03 2S30.88 5.209 30.88 9.15c0 3.944 3.208 7.153 7.15 7.153M2 46.183h43.94v-2H2zm18.575-5.517h6.788V27.728h-6.788zm-1 2h8.788a1 1 0 0 0 1-1V26.728a1 1 0 0 0-1-1h-8.788a1 1 0 0 0-1 1v14.94a1 1 0 0 0 1 1m-13.06-2h6.788V23.335H6.516zm-1 2h8.788a1 1 0 0 0 1-1V22.335a1 1 0 0 0-1-1H5.516a1 1 0 0 0-1 1v19.333a1 1 0 0 0 1 1"/></symbol>
+    <symbol id="i-sns" viewBox="0 0 64 64"><g fill="none" fill-rule="evenodd"><path fill="#e7157b" d="M0 0h64v64H0z"/><path fill="#fff" d="M14 31a1.001 1.001 0 0 1 0 2 1.001 1.001 0 0 1 0-2m19.396 20c-8.888 0-16.574-6.919-18.244-16.232A3 3 0 0 0 16.815 33H22v-2h-5.185a3 3 0 0 0-1.66-1.768C16.776 20.49 24.451 14 33.396 14c4.191 0 7.192.844 10.033 2.821l1.142-1.642C41.411 12.98 37.965 12 33.396 12c-10.002 0-18.57 7.322-20.255 17.14A2.99 2.99 0 0 0 11 32c0 1.353.906 2.486 2.139 2.859C14.88 45.248 23.456 53 33.396 53c4.232 0 8.333-1.409 12.189-4.189l-1.17-1.622C40.907 49.718 37.199 51 33.396 51m-8.334-21.541c1.395.378 3.029.541 4.372.541 1.282 0 2.826-.145 4.184-.474l-3.513 7.027A1 1 0 0 0 30 37v3.501a26 26 0 0 0-.399.331c-.394.33-1.169.981-1.601 1.142V37q0-.192-.071-.372zM29.434 26c2.599 0 4.581.566 5.335 1-.754.434-2.736 1-5.335 1-2.695 0-4.533-.601-5.216-1 .683-.399 2.521-1 5.216-1M27 44h1q.065 0 .128-.008c.966-.125 1.918-.924 2.758-1.628.259-.217.486-.412.66-.526.283-.185.454-.5.454-.838v-3.764l4.592-9.183c.258-.308.408-.657.408-1.053 0-2.201-4.525-3-7.566-3-2.989 0-7.434.799-7.434 3 0 .317.101.601.268.862L26 37.192V43a1 1 0 0 0 1 1m22-1a1.001 1.001 0 0 1 0 2 1.001 1.001 0 0 1 0-2m0-24a1.001 1.001 0 0 1 0 2 1.001 1.001 0 0 1 0-2m2 12a1.001 1.001 0 0 1 0 2 1.001 1.001 0 0 1 0-2m-7 2h4.185A2.99 2.99 0 0 0 51 35c1.654 0 3-1.346 3-3s-1.346-3-3-3a2.99 2.99 0 0 0-2.815 2H44V21h2.185A2.99 2.99 0 0 0 49 23c1.654 0 3-1.346 3-3s-1.346-3-3-3a2.99 2.99 0 0 0-2.815 2H43a1 1 0 0 0-1 1v11h-5v2h5v11a1 1 0 0 0 1 1h3.185A2.99 2.99 0 0 0 49 47c1.654 0 3-1.346 3-3s-1.346-3-3-3a2.99 2.99 0 0 0-2.815 2H44z"/></g></symbol>
+    <symbol id="i-eventbridge" viewBox="0 0 48 48"><path fill="#e7157b" fill-rule="evenodd" d="m23.853 36.592.784 6.188-1.985.252-.783-6.188zm-8.558-1.155 1.84.786-2.456 5.755-1.839-.785zm14.574-1.844 3.811 4.963-1.585 1.218-3.812-4.962zm-19.55-2.616 1.2 1.599-5.035 3.781-1.2-1.599zM25.72 15.768a1 1 0 0 1 .866.5l1.51 2.616-1.733 1-1.22-2.116h-7.69l-3.845 6.659 3.845 6.659h7.69l1.998-3.463 1.733 1-2.288 3.963c-.179.309-.509.5-.866.5h-8.844a1 1 0 0 1-.866-.5l-4.422-7.659a1 1 0 0 1 0-1l4.422-7.659c.178-.31.508-.5.866-.5zm13.886 1.507 5.934 5.934a1 1 0 0 1 0 1.414l-5.934 5.934-1.414-1.414 4.227-4.227H20.712v-2H42.42l-4.227-4.227zm-31.34 7.376.251 1.985-6.266.793L2 25.444zm-4.39-8.908 5.817 2.408-.765 1.848-5.818-2.408zm32.145-4.068 1.201 1.599-5.035 3.782-1.2-1.6zM10.413 8.258l3.811 4.963-1.586 1.218-3.81-4.962zm17.414-2.204 1.84.785-2.455 5.756-1.84-.785zM19.855 5l.783 6.188-1.984.252-.783-6.188z"/></symbol>
   </defs>
-  <rect class="bg" width="1248" height="1132"/>
+  <rect class="bg" width="1248" height="1152"/>
   <text class="head" x="16" y="25">huddle-kit on AWS</text>
   <text class="headsub" x="166" y="25">One CloudFormation stack in us-east-1. No servers and no VPC: nothing runs while nobody is on the site.</text>
 
   <g id="groups">
-    <g class="group cloud"><rect x="150" y="40" width="1082" height="1048"/><use href="#i-cloud" x="150" y="40" width="32" height="32"/><text x="190" y="60.5">AWS Cloud</text></g>
-    <g class="group region"><rect x="335" y="70" width="887" height="1008"/><use href="#i-region" x="335" y="70" width="32" height="32"/><text x="375" y="90.5">Region: us-east-1 (N. Virginia)</text></g>
+    <g class="group cloud"><rect x="150" y="40" width="1082" height="1068"/><use href="#i-cloud" x="150" y="40" width="32" height="32"/><text x="190" y="60.5">AWS Cloud</text></g>
+    <g class="group region"><rect x="335" y="70" width="887" height="1028"/><use href="#i-region" x="335" y="70" width="32" height="32"/><text x="375" y="90.5">Region: us-east-1 (N. Virginia)</text></g>
     <g class="group svc"><rect x="155" y="355" width="170" height="250" rx="4"/><use href="#i-cloudfront" x="155" y="355" width="24" height="24"/><text x="187" y="371.5">Amazon CloudFront</text></g>
     <g class="group svc"><rect x="668" y="125" width="316" height="287" rx="4"/><use href="#i-bedrock" x="668" y="125" width="24" height="24"/><text x="700" y="141.5">Amazon Bedrock: the team helper</text></g>
     <g class="group svc"><rect x="1008" y="125" width="200" height="287" rx="4"/><use href="#i-cloudwatch" x="1008" y="125" width="24" height="24"/><text x="1040" y="141.5">Amazon CloudWatch</text></g>
     <g class="group svc"><rect x="668" y="680" width="316" height="115" rx="4"/><use href="#i-dynamodb" x="668" y="680" width="24" height="24"/><text x="700" y="696.5">Amazon DynamoDB</text></g>
+    <g class="group svc"><rect x="350" y="636" width="240" height="302" rx="4"/><text x="360" y="654">Stops against a flood</text></g>
   </g>
 
   <g id="edges">
@@ -145,8 +149,9 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
     <path class="edge dash" id="e-cog-ses" d="M421 175L392 175Q385 175 385 182L385 306" marker-end="url(#hk-arrow)"/>
     <path class="edge dash" id="e-cog-inbox" d="M445 151L445 119Q445 112 438 112L82 112Q75 112 75 119L75 153" marker-end="url(#hk-arrow)"/>
     <path class="edge dash" id="e-ses-inbox" d="M361 330L135 330Q128 330 128 323L128 196Q128 189 121 189L97 189" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-alerts-inbox" d="M530 688L530 630Q530 623 523 623L145 623Q138 623 138 616L138 182Q138 175 131 175L97 175" marker-end="url(#hk-arrow)"/>
     <path class="edge dash" id="e-inbox-u" d="M75 232L75 496" marker-end="url(#hk-arrow)"/>
-    <path class="edge dash" id="e-budget-inbox" d="M216 175L97 175" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-budget-inbox" d="M216 161L97 161" marker-end="url(#hk-arrow)"/>
     <path class="edge" id="e-cog-sgate" d="M469 175L593 175Q600 175 600 182L600 441Q600 448 607 448L956 448Q963 448 963 455L963 578Q963 585 956 585L930 585" marker-end="url(#hk-arrow)"/>
     <path class="edge" id="e-sgate-s3" d="M906 561L906 539Q906 532 899 532L770 532" marker-end="url(#hk-arrow)"/>
     <path class="edge" id="e-sgate-ddb" d="M906 644L906 680" marker-end="url(#hk-arrow)"/>
@@ -165,23 +170,29 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
     <path class="edge dash" id="e-kb-s3" d="M746 404L746 496" marker-end="url(#hk-arrow)"/>
     <path class="edge dash" id="e-fn-logs" d="M469 508L605 508Q612 508 612 501L612 435Q612 428 619 428L1101 428Q1108 428 1108 421L1108 400" marker-end="url(#hk-arrow)"/>
     <path class="edge dash" id="e-model-hlog" d="M930 205L1088 205" marker-end="url(#hk-arrow)"/>
-    <path class="edge dash" id="e-dev-iam" d="M97 1005L220 1005" marker-end="url(#hk-arrow)"/>
-    <path class="edge dash" id="e-iam-cfn" d="M260 1005L421 1005" marker-end="url(#hk-arrow)"/>
-    <path class="edge dash" id="e-cfn-fn" d="M445 981L445 592" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-dev-iam" d="M97 1025L220 1025" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-iam-cfn" d="M260 1025L576 1025" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-cfn-fn" d="M600 1001L600 617Q600 610 593 610L468 610Q461 610 461 603L461 592" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-cf-alarms" d="M265 588L265 705Q265 712 272 712L396 712" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-alarms-alerts" d="M436 712L506 712" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-alarms-switch" d="M406 780L406 842" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-hourly-switch" d="M510 866L440 866" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-switch-cf" d="M392 866L222 866Q215 866 215 859L215 588" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-switch-alerts" d="M430 842L430 813Q430 806 437 806L523 806Q530 806 530 799L530 771" marker-end="url(#hk-arrow)"/>
   </g>
 
   <g id="nodes">
     <g class="node" id="n-inbox"><rect class="halo" x="49" y="149" width="52" height="52" rx="7"/><use href="#i-email" x="53" y="153" width="44" height="44"/><text class="nm" x="75" y="214">Email inbox</text><text class="sub" x="75" y="227">the person's own</text></g>
     <g class="node" id="n-users"><rect class="halo" x="47" y="492" width="56" height="56" rx="7"/><use href="#i-users" x="51" y="496" width="48" height="48"/><text class="nm" x="75" y="561">People</text><text class="sub" x="75" y="574">visitors, families,</text><text class="sub" x="75" y="587">coaches (a browser)</text></g>
-    <g class="node" id="n-dev"><rect class="halo" x="49" y="979" width="52" height="52" rx="7"/><use href="#i-repo" x="53" y="983" width="44" height="44"/><text class="nm" x="75" y="1044">GitHub Actions</text><text class="sub" x="75" y="1057">or a laptop</text></g>
+    <g class="node" id="n-dev"><rect class="halo" x="49" y="999" width="52" height="52" rx="7"/><use href="#i-repo" x="53" y="1003" width="44" height="44"/><text class="nm" x="75" y="1064">GitHub Actions</text><text class="sub" x="75" y="1077">or a laptop</text></g>
     <g class="node" id="n-budget"><rect class="halo" x="212" y="147" width="56" height="56" rx="7"/><use href="#i-budgets" x="216" y="151" width="48" height="48"/><text class="nm" x="240" y="216">AWS Budgets</text><text class="sub" x="240" y="229">monthly alert</text></g>
     <g class="node" id="n-stamp"><rect class="halo" x="216" y="401" width="48" height="48" rx="7"/><use href="#i-cf-function" x="220" y="405" width="40" height="40"/><text class="nm" x="240" y="462">CloudFront Function</text><text class="sub" x="240" y="475">stamps host + viewer IP</text></g>
     <g class="node" id="n-cf"><rect class="halo" x="216" y="496" width="48" height="48" rx="7"/><use href="#i-cf-distribution" x="220" y="500" width="40" height="40"/><text class="nm" x="240" y="557">Distribution</text><text class="sub" x="240" y="570">HTTPS, no caching;</text><text class="sub" x="240" y="583">signs each request</text></g>
-    <g class="node" id="n-iam"><rect class="halo" x="216" y="981" width="48" height="48" rx="7"/><use href="#i-role" x="220" y="985" width="40" height="40"/><text class="nm" x="240" y="1042">IAM role</text><text class="sub" x="240" y="1055">GitHub OIDC, one hour</text></g>
+    <g class="node" id="n-iam"><rect class="halo" x="216" y="1001" width="48" height="48" rx="7"/><use href="#i-role" x="220" y="1005" width="40" height="40"/><text class="nm" x="240" y="1062">IAM role</text><text class="sub" x="240" y="1075">GitHub OIDC, one hour</text></g>
     <g class="node" id="n-cognito"><rect class="halo" x="417" y="147" width="56" height="56" rx="7"/><use href="#i-cognito" x="421" y="151" width="48" height="48"/><text class="nm" x="445" y="216">Amazon Cognito</text><text class="sub" x="445" y="229">user pool:</text><text class="sub" x="445" y="242">emailed codes</text></g>
     <g class="node" id="n-ses"><rect class="halo" x="357" y="302" width="56" height="56" rx="7"/><use href="#i-ses" x="361" y="306" width="48" height="48"/><text class="nm" x="385" y="371">Amazon SES</text><text class="sub" x="385" y="384">optional sender</text></g>
     <g class="node" id="n-fn"><rect class="halo" x="417" y="492" width="56" height="56" rx="7"/><use href="#i-lambda" x="421" y="496" width="48" height="48"/><text class="nm" x="445" y="561">AWS Lambda</text><text class="sub" x="445" y="574">site function:</text><text class="sub" x="445" y="587">pages and API</text></g>
-    <g class="node" id="n-cfn"><rect class="halo" x="417" y="977" width="56" height="56" rx="7"/><use href="#i-cloudformation" x="421" y="981" width="48" height="48"/><text class="nm" x="445" y="1046">AWS CloudFormation</text><text class="sub" x="445" y="1059">one stack (SAM)</text></g>
+    <g class="node" id="n-cfn"><rect class="halo" x="572" y="997" width="56" height="56" rx="7"/><use href="#i-cloudformation" x="576" y="1001" width="48" height="48"/><text class="nm" x="600" y="1066">AWS CloudFormation</text><text class="sub" x="600" y="1079">one stack (SAM)</text></g>
     <g class="node" id="n-guard"><rect class="halo" x="718" y="177" width="56" height="56" rx="7"/><use href="#i-bedrock" x="722" y="181" width="48" height="48"/><text class="nm" x="746" y="246">Guardrails</text><text class="sub" x="746" y="259">checks question + answer</text></g>
     <g class="node" id="n-model"><rect class="halo" x="878" y="177" width="56" height="56" rx="7"/><use href="#i-nova" x="882" y="181" width="48" height="48"/><text class="nm" x="906" y="246">Amazon Nova Micro</text><text class="sub" x="906" y="259">the model</text></g>
     <g class="node" id="n-kb"><rect class="halo" x="718" y="317" width="56" height="56" rx="7"/><use href="#i-bedrock" x="722" y="321" width="48" height="48"/><text class="nm" x="746" y="386">Knowledge Base</text><text class="sub" x="746" y="399">search, Titan embeddings</text></g>
@@ -194,13 +205,17 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
     <g class="node" id="n-counters"><rect class="halo" x="882" y="711" width="48" height="48" rx="7"/><use href="#i-table" x="886" y="715" width="40" height="40"/><text class="nm" x="906" y="772">Counters table</text><text class="sub" x="906" y="785">rate limits, daily caps</text></g>
     <g class="node" id="n-live"><rect class="halo" x="718" y="857" width="56" height="56" rx="7"/><use href="#i-appsync" x="722" y="861" width="48" height="48"/><text class="nm" x="746" y="926">AWS AppSync Events</text><text class="sub" x="746" y="939">WebSocket channels</text></g>
     <g class="node" id="n-gate"><rect class="halo" x="878" y="857" width="56" height="56" rx="7"/><use href="#i-lambda" x="882" y="861" width="48" height="48"/><text class="nm" x="906" y="926">AWS Lambda</text><text class="sub" x="906" y="939">chat gate: who may listen</text></g>
+    <g class="node" id="n-alarms"><rect class="halo" x="392" y="688" width="48" height="48" rx="7"/><use href="#i-alarm" x="396" y="692" width="40" height="40"/><text class="nm" x="416" y="749">CloudWatch alarms</text><text class="sub" x="416" y="762">4 on the front door,</text><text class="sub" x="416" y="775">1 on the chat gate</text></g>
+    <g class="node" id="n-alerts"><rect class="halo" x="502" y="684" width="56" height="56" rx="7"/><use href="#i-sns" x="506" y="688" width="48" height="48"/><text class="nm" x="530" y="753">Amazon SNS</text><text class="sub" x="530" y="766">alert topic</text></g>
+    <g class="node" id="n-switch"><rect class="halo" x="388" y="838" width="56" height="56" rx="7"/><use href="#i-lambda" x="392" y="842" width="48" height="48"/><text class="nm" x="416" y="907">AWS Lambda</text><text class="sub" x="416" y="920">flood switch</text></g>
+    <g class="node" id="n-hourly"><rect class="halo" x="506" y="842" width="48" height="48" rx="7"/><use href="#i-eventbridge" x="510" y="846" width="40" height="40"/><text class="nm" x="530" y="903">EventBridge rule</text><text class="sub" x="530" y="916">once an hour</text></g>
   </g>
 
   <g id="tags">
-    <g class="tag" data-edge="u-cf"><circle cx="124" cy="520" r="9.5"/><text class="num" x="124" y="523.8">1</text><text class="lbl" x="124" y="504" text-anchor="middle">HTTPS</text></g>
+    <g class="tag" data-edge="u-cf"><circle cx="118" cy="520" r="9.5"/><text class="num" x="118" y="523.8">1</text><text class="lbl" x="116" y="504" text-anchor="middle">HTTPS</text></g>
     <g class="tag" data-edge="cf-fn"><circle cx="378" cy="520" r="9.5"/><text class="num" x="378" y="523.8">2</text><text class="lbl" x="381" y="539" text-anchor="middle">SigV4-signed</text></g>
     <g class="tag" data-edge="fn-s3"><circle cx="520" cy="520" r="9.5"/><text class="num" x="520" y="523.8">3</text><text class="lbl" x="560" y="538" text-anchor="middle">records, photos</text></g>
-    <g class="tag" data-edge="fn-ddb"><circle cx="640" cy="680" r="9.5"/><text class="num" x="640" y="683.8">4</text><text class="lbl" x="626" y="684" text-anchor="end">limits, messages</text></g>
+    <g class="tag" data-edge="fn-ddb"><circle cx="640" cy="572" r="9.5"/><text class="num" x="640" y="575.8">4</text><text class="lbl" x="626" y="576" text-anchor="end">limits, messages</text></g>
     <g class="tag" data-edge="fn-cog"><circle cx="445" cy="440" r="9.5"/><text class="num" x="445" y="443.8">5</text><text class="lbl" x="459" y="444" text-anchor="start">codes, tokens</text></g>
     <g class="tag" data-edge="cog-sgate"><circle cx="600" cy="300" r="9.5"/><text class="num" x="600" y="303.8">6</text><text class="lbl" x="587" y="304" text-anchor="end">may they sign up?</text></g>
     <g class="tag" data-edge="sgate-s3"><circle cx="838" cy="532" r="9.5"/><text class="num" x="838" y="535.8">7</text></g>
@@ -219,22 +234,30 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
     <g class="tag" data-edge="fn-logs"><circle cx="860" cy="428" r="9.5"/><text class="num" x="860" y="431.8">17</text><text class="lbl" x="1003" y="444" text-anchor="start">logs: numbers only</text></g>
     <g class="tag" data-edge="model-hlog"><circle cx="996" cy="205" r="9.5"/><text class="num" x="996" y="208.8">18</text></g>
     <g class="tag" data-edge="ses-inbox"><circle cx="200" cy="330" r="9.5"/><text class="num" x="200" y="333.8">19</text><text class="lbl" x="216" y="323" text-anchor="start">announcement email</text></g>
-    <g class="tag" data-edge="budget-inbox"><circle cx="185" cy="175" r="9.5"/><text class="num" x="185" y="178.8">20</text><text class="lbl" x="185" y="160" text-anchor="middle">alert</text></g>
-    <g class="tag" data-edge="dev-iam"><circle cx="185" cy="1005" r="9.5"/><text class="num" x="185" y="1008.8">21</text><text class="lbl" x="185" y="990" text-anchor="middle">OIDC</text></g>
-    <g class="tag" data-edge="iam-cfn"><circle cx="296" cy="1005" r="9.5"/><text class="num" x="296" y="1008.8">22</text><text class="lbl" x="296" y="990" text-anchor="middle">sam deploy</text></g>
-    <g class="tag" data-edge="cfn-fn"><text class="lbl" x="457" y="800" text-anchor="start">updates the stack</text></g>
+    <g class="tag" data-edge="budget-inbox"><circle cx="185" cy="161" r="9.5"/><text class="num" x="185" y="164.8">20</text><text class="lbl" x="185" y="146" text-anchor="middle">alert</text></g>
+    <g class="tag" data-edge="dev-iam"><circle cx="185" cy="1025" r="9.5"/><text class="num" x="185" y="1028.8">21</text><text class="lbl" x="185" y="1010" text-anchor="middle">OIDC</text></g>
+    <g class="tag" data-edge="iam-cfn"><circle cx="410" cy="1025" r="9.5"/><text class="num" x="410" y="1028.8">22</text><text class="lbl" x="410" y="1010" text-anchor="middle">sam deploy</text></g>
+    <g class="tag" data-edge="cfn-fn"><text class="lbl" x="590" y="990" text-anchor="end">updates the stack</text></g>
+    <g class="tag" data-edge="cf-alarms"><circle cx="300" cy="712" r="9.5"/><text class="num" x="300" y="715.8">23</text><text class="lbl" x="300" y="697" text-anchor="middle">requests</text></g>
+    <g class="tag" data-edge="alarms-switch"><circle cx="406" cy="812" r="9.5"/><text class="num" x="406" y="815.8">24</text><text class="lbl" x="392" y="816" text-anchor="end">floods</text></g>
+    <g class="tag" data-edge="hourly-switch"><circle cx="475" cy="866" r="9.5"/><text class="num" x="475" y="869.8">25</text><text class="lbl" x="475" y="851" text-anchor="middle">hourly look</text></g>
+    <g class="tag" data-edge="switch-cf"><circle cx="280" cy="866" r="9.5"/><text class="num" x="280" y="869.8">26</text><text class="lbl" x="280" y="851" text-anchor="middle">disables, enables</text></g>
+    <g class="tag" data-edge="alarms-alerts"><circle cx="471" cy="712" r="9.5"/><text class="num" x="471" y="715.8">27</text></g>
+    <g class="tag" data-edge="switch-alerts"><circle cx="478" cy="806" r="9.5"/><text class="num" x="478" y="809.8">27</text></g>
+    <g class="tag" data-edge="alerts-inbox"><circle cx="300" cy="623" r="9.5"/><text class="num" x="300" y="626.8">28</text><text class="lbl" x="300" y="639" text-anchor="middle">alert email</text></g>
   </g>
 
   <g class="note">
-    <text class="nt" x="668" y="1005">Not drawn</text>
-    <text x="668" y="1021">IAM roles: each function and each Bedrock part has its own, limited to this stack's own parts.</text>
-    <text x="668" y="1036">An own domain is optional: a certificate from AWS Certificate Manager on the distribution.</text>
-    <text x="668" y="1051">Amazon SES is only in use when the stack is given a sender address.</text>
+    <text class="nt" x="700" y="1005">Not drawn</text>
+    <text x="700" y="1021">IAM roles: each function and each Bedrock part has its own, limited to this stack's own parts.</text>
+    <text x="700" y="1036">An own domain is optional: a certificate from AWS Certificate Manager on the distribution.</text>
+    <text x="700" y="1051">Amazon SES is only in use when the stack is given a sender address.</text>
+    <text x="700" y="1066">The line from the chat gate to the one alarm that watches it. The flood switch can be left out.</text>
   </g>
   <g class="key">
-    <path class="edge" d="M152 1110H192" marker-end="url(#hk-arrow)"/><text x="200" y="1114">a call made while answering a request</text>
-    <path class="edge dash" d="M452 1110H492" marker-end="url(#hk-arrow)"/><text x="500" y="1114">outside a request: email, logs, reading documents, deploys</text>
-    <g class="tag"><circle cx="862" cy="1110" r="9.5"/><text class="num" x="862" y="1113.8">1</text></g><text x="878" y="1114">the numbers are explained in docs/ARCHITECTURE.md</text>
+    <path class="edge" d="M152 1130H192" marker-end="url(#hk-arrow)"/><text x="200" y="1134">a call made while answering a request</text>
+    <path class="edge dash" d="M452 1130H492" marker-end="url(#hk-arrow)"/><text x="500" y="1134">outside a request: email, logs, reading documents, deploys</text>
+    <g class="tag"><circle cx="862" cy="1130" r="9.5"/><text class="num" x="862" y="1133.8">1</text></g><text x="878" y="1134">the numbers are explained in docs/ARCHITECTURE.md</text>
   </g>
 </svg>
 <!-- architecture.svg: end -->
@@ -259,7 +282,8 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
     <div><b>Team helper (Bedrock)</b><code>app/src/chat.js</code>. Amazon Nova Micro answers from the schedule, the rules, the team notes and a coach's documents. A guardrail checks each question and each answer. A Knowledge Base on S3 Vectors finds the passages that fit. The model never sees the roster, addresses, photos or chats, and it changes nothing by itself.</div>
     <div><b>Agentic Cup</b><code>app/src/cup.js</code>. Before each play the model picks from fixed lists, code checks the pick, and the game is played on the server. Nothing a person typed is sent, so no guardrail is needed.</div>
     <div><b>Watching and cost</b>CloudWatch keeps the functions' logs for 14 days and draws one dashboard from numbers only. What people ask the helper can be kept for 30 days with personal details masked. A budget alert emails the first coach.</div>
-    <div><b>Deploying</b><code>template.yaml</code> is the whole stack. A person runs <code>sam deploy</code>, from a laptop or from the Deploy workflow on GitHub, which borrows a role for an hour and stores no AWS key.</div>
+    <div><b>Stops against a runaway bill</b><code>app/src/visitors.js</code>, <code>app/src/switch.js</code>. Inside the site function, a daily allowance for people who are not signed in: past it they see a resting page and the team works on. At the front door, alarms on CloudFront's request count: a busy hour emails the first coach, and a flood starts the flood switch, which disables the distribution and enables it again about half a day later.</div>
+    <div><b>Deploying</b><code>template.yaml</code> is the whole stack. A person runs <code>sam deploy</code> from a laptop, or starts the Deploy workflow on GitHub. The workflow borrows a role for an hour, stores no AWS key, lists what would change in plain words, and waits for a person's yes.</div>
   </div>
 </main>
 
@@ -365,16 +389,36 @@ const FLOWS=[
     S('fn-s3','save the play','The game\'s engine plays that one play on the server, so a result cannot be made up in a browser, and the function saves it.',['fn','s3']),
     S(OUT,'what happened','The page shows the play.',['fn','cf','users']),
   ]},
+  {id:'busy',name:'A busy day for visitors',note:'Only people who are not signed in are counted. Team members notice nothing.',steps:[
+    S(IN,'request','Someone who is not signed in opens a page. It reaches the site function through CloudFront, like every request.',['users','cf','fn']),
+    S('fn-ddb','count visitors','The function counts the request in the counters table, together with everyone else who is not a signed-in team member. Each running copy of the function writes its share once it has 25 requests or 15 seconds have passed, so a flood of visitors does not become a flood of writes.',['fn','counters']),
+    S(OUT,'resting page','Past the day\'s allowance (30,000 requests, unless the owner set another number) a visitor gets one small page that says the site is resting until tomorrow. The page comes from the function\'s own files, so nothing is read from the bucket.',['fn','cf','users']),
+    S(IN,'sign in','A team member who is not signed in yet can sign in from that page. Sign-in stays open while the site rests, though only 30 requests a minute for each running copy.',['users','cf','fn']),
+    S('fn-s3','a member?','Once they are signed in, the function finds them on the team\'s list. A signed-in member is not counted and is never turned away.',['fn','s3']),
+    S(OUT,'the page','The member gets the page as on any other day. The count starts again at midnight UTC.',['fn','cf','users']),
+  ]},
+  {id:'flood',name:'A flood of requests',note:'Nobody has to be awake. The site switches itself off, says so by email, and comes back when it is quiet.',steps:[
+    S('u-cf','far too many','A crawler or an attack sends far more requests than a team makes. Every one of them costs a little.',['users','cf']),
+    S('cf-alarms','request counts','CloudFront counts every request, and CloudWatch has the count within minutes. Four alarms watch it: a busy hour, a hard flood (two minutes in a row), a flood (one hour) and a slow flood (8 of the last 24 hours).',['cf','alarms']),
+    S(['alarms-alerts','alerts-inbox'],'busy hour','The busy-hour alarm only emails the first coach, through an SNS topic. Nothing is switched off. A fifth alarm does the same for the live chat, whose connection does not pass CloudFront. The first coach has to confirm the topic\'s first email once, or nothing arrives.',['alarms','alerts','inbox']),
+    S('alarms-switch','flood','Each of the three flood alarms starts the flood switch: a small function of its own that loads nothing else of the site, so it works while the site is drowning.',['alarms','switch']),
+    S('switch-cf','disable','The switch disables the CloudFront distribution and leaves a note in its description. From then on nothing reaches the site and nothing is charged per request. Nothing the team saved is touched.',['switch','cf']),
+    S(['switch-alerts','alerts-inbox'],'switched off','It emails the first coach what happened, and how to switch the site back on by hand.',['switch','alerts','inbox']),
+    S('hourly-switch','hourly look','Once an hour an EventBridge rule starts the switch again, to look.',['hourly','switch']),
+    S('-alarms-switch','still ringing?','If the switch was the one that disabled the site, about 12 hours have passed and no flood alarm is still ringing, the site may come back. A site that a person disabled by hand is left alone.',['switch','alarms']),
+    S('switch-cf','enable','The switch enables the distribution again. If a flood switches the site off a second time within a day, it stays off until a person enables it.',['switch','cf']),
+    S(['switch-alerts','alerts-inbox'],'back on','It emails the first coach that the site is back. The owner can also set the switch to wait for a person every time, or to only send the email.',['switch','alerts','inbox']),
+  ]},
   {id:'watch',name:'Watch use and cost',note:'For whoever runs the AWS account. Numbers, not words.',steps:[
-    S('fn-logs','log lines','The three functions write their logs to CloudWatch, kept 14 days. A dashboard draws the helper\'s questions, timings and tokens from them.',['fn','logs']),
+    S('fn-logs','log lines','The four functions write their logs to CloudWatch, kept 14 days. A dashboard draws the helper\'s questions, timings and tokens from them.',['fn','logs']),
     S('model-hlog','masked record','Optional, switched on once per AWS account: what people ask the helper, kept 30 days, with phone numbers, addresses and names masked.',['model','hlog']),
     S('fn-ddb','caps','The hard stops are the counters: the helper and the cup each stop asking the model at their daily cap.',['fn','counters']),
-    S('budget-inbox','budget alert','AWS Budgets emails the first coach at 80% of the monthly budget, and again if the month is heading over it. It is an alert, not a stop.',['budget','inbox']),
+    S('budget-inbox','budget alert','AWS Budgets emails the first coach at 80% of the monthly budget, and again if the month is heading over it. It is an alert, not a stop, and its figures run hours behind. The stops that act by themselves are in the two flows before this one.',['budget','inbox']),
   ]},
-  {id:'deploy',name:'Publish a change',note:'A person starts it. No AWS key is stored on GitHub.',steps:[
-    S('dev-iam','who is asking','Someone starts the Deploy workflow by hand, from the main branch. The tests run first. GitHub then proves to AWS which repository is asking.',['dev','iam']),
-    S('iam-cfn','sam deploy','AWS lends the workflow a role for one hour. With it, "sam deploy" uploads the code and asks CloudFormation to change the one stack. From a laptop it is the same command with your own sign-in.',['iam','cfn']),
-    S('cfn-fn','update','CloudFormation updates the function and whatever else changed. The team\'s data is untouched: the bucket, the sign-in list and the chats are kept even if the stack is deleted.',['cfn','fn']),
+  {id:'deploy',name:'Publish a change',note:'A person says yes before anything changes. No AWS key is stored on GitHub.',steps:[
+    S('dev-iam','who is asking','Someone starts the Deploy workflow by hand, from the main branch. An owner can also have it start on every merge. The tests run first. GitHub then proves to AWS which repository is asking.',['dev','iam']),
+    S('iam-cfn','list of changes','AWS lends the workflow a role for one hour. With it the workflow uploads the code, asks CloudFormation for the list of what would change, and writes that list in plain words on the run\'s page. It stops if the bucket, the chats, the sign-in list or the site\'s address would be replaced or removed. From a laptop, "sam deploy" shows the same list.',['iam','cfn']),
+    S('cfn-fn','update','Nothing has changed yet. A person says yes: in the AWS console, to their AI tool, or on GitHub where the owner switched that on. CloudFormation then carries the change out with a role of its own, and the workflow or the tool checks that the live site answers. The team\'s data is untouched: the bucket, the sign-in list and the chats are kept even if the stack is deleted.',['cfn','fn']),
   ]},
 ];
 
