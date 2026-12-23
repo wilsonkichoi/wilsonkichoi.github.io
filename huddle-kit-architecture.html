@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>huddle-kit on AWS: how the data flows</title>
-<meta name="description" content="An animated architecture diagram of huddle-kit, a template for a youth sports team's website on AWS. Pick a flow and watch the data move between CloudFront, Lambda, S3, DynamoDB, Cognito, AppSync Events and Bedrock.">
+<meta name="description" content="An animated architecture diagram of huddle-kit, a template for a youth sports team's website on AWS. Pick a flow and watch the data move between CloudFront, Lambda, S3, DynamoDB, Cognito, AppSync Events, Bedrock and Bedrock AgentCore.">
 <style>
 :root{color-scheme:light dark;
 --ink:light-dark(#16191f,#eef2f7);--mute:light-dark(#545b64,#aab4c2);--bg:light-dark(#f4f6f8,#0f1620);--card:light-dark(#ffffff,#18222f);--line:light-dark(#d5dbe1,#33445a);
@@ -54,22 +54,22 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
 .where{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
 .where div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14.5px}
 .where b{display:block;margin-bottom:4px}
-.where code{font-size:13px}
+.where code{font-size:13px}.where a{color:inherit}
 </style>
 </head>
 <body>
 <main>
   <h1>huddle-kit on AWS: how the data flows</h1>
-  <p class="lead">huddle-kit is a template for a youth sports team's website that runs in the team's own AWS account, with nothing running while nobody is on the site. Pick something a person does on a team's site and watch where the data goes. The orange dot is the request or reply that is moving right now. The picture is the stack in <code>template.yaml</code>, and it stays the same for every story.</p>
+  <p class="lead">huddle-kit is a template for a youth sports team's website that runs in the team's own AWS account, with nothing running while nobody is on the site. Pick something a person does on a team's site and watch where the data goes. The orange dot is the request or reply that is moving right now. The picture is the stack in <code>template.yaml</code>, and it stays the same for every story. Nobody has run the Agentic Cup, on the right of the picture, on AWS yet: its times and costs are estimates.</p>
 
   <div class="flows" id="flows" role="group" aria-label="Choose a flow"></div>
 
   <div class="stage">
     <figure>
 <!-- architecture.svg: start. A copy, made by docs/sync-diagram.mjs. Do not edit it here. -->
-<svg xmlns="http://www.w3.org/2000/svg" class="hk-arch" viewBox="0 0 1248 1152" role="img" aria-labelledby="hk-arch-title hk-arch-desc">
+<svg xmlns="http://www.w3.org/2000/svg" class="hk-arch" viewBox="0 0 1444 1152" role="img" aria-labelledby="hk-arch-title hk-arch-desc">
   <title id="hk-arch-title">huddle-kit on AWS: architecture</title>
-  <desc id="hk-arch-desc">People reach the site through Amazon CloudFront, which signs every request to one AWS Lambda function. The function reads and writes a private Amazon S3 bucket and two Amazon DynamoDB tables, asks Amazon Cognito to email sign-in codes (Cognito asks a second Lambda function, the sign-up gate, before it creates an account), publishes chat messages to AWS AppSync Events, which delivers them to browsers over a WebSocket after a third Lambda function has checked who may listen, and asks Amazon Bedrock (a guardrail, the Amazon Nova Micro model and a Knowledge Base on Amazon S3 Vectors) for the team helper. Amazon CloudWatch keeps logs and a dashboard, and its alarms watch how many requests reach CloudFront: in a flood they start a fourth Lambda function, the switch, which disables the distribution and enables it again later, checked once an hour by an Amazon EventBridge rule. Not drawn: more alarms watch the model, the guardrail and the two gate functions, and the same switch then locks the paid extras or pauses a gate, and AWS Budgets can start it too. Alerts reach the first coach by email through an Amazon SNS topic and from AWS Budgets. AWS CloudFormation creates everything from one stack.</desc>
+  <desc id="hk-arch-desc">People reach the site through Amazon CloudFront, which signs every request to one AWS Lambda function. The function reads and writes a private Amazon S3 bucket and two Amazon DynamoDB tables, asks Amazon Cognito to email sign-in codes (Cognito asks a second Lambda function, the sign-up gate, before it creates an account), publishes chat messages to AWS AppSync Events, which delivers them to browsers over a WebSocket after a third Lambda function has checked who may listen, and asks Amazon Bedrock (a guardrail, the Amazon Nova Micro model and a Knowledge Base on Amazon S3 Vectors) for the team helper. A group of its own, the Agentic Cup, is only made where the stack switches it on: a guardrail that checks typed notes and written reviews, and two agents on Amazon Bedrock AgentCore that the site function starts by a number. The match runner plays one game a session and asks Amazon Nova Micro for the ten players. The assistant coach writes one review a session and asks Amazon Nova 2 Lite. On Friday evening an Amazon EventBridge rule wakes one more Lambda function once a minute, the cup's timer, which starts the games on the match runner. All three read and save the cup's records in the same bucket. Amazon CloudWatch keeps logs and dashboards, and its alarms watch how many requests reach CloudFront: in a flood they start a fourth Lambda function, the switch, which disables the distribution and enables it again later, checked once an hour by an Amazon EventBridge rule. Not drawn: more alarms watch the models, the guardrails, the agents and the two gate functions, and the same switch then locks the paid extras, the cup among them, or pauses a gate, and AWS Budgets can start it too. Alerts reach the first coach by email through an Amazon SNS topic and from AWS Budgets. AWS CloudFormation creates everything from one stack.</desc>
   <!-- The picture of the stack in template.yaml. Read docs/DIAGRAM.md before changing it.
        docs/architecture.html carries a copy of this file: after a change, run "node docs/sync-diagram.mjs". -->
   <style>
@@ -83,6 +83,7 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
     .hk-arch .group.region rect { stroke: #00a4a6; stroke-dasharray: 6 4; }
     .hk-arch .group.region text { fill: #00777a; }
     .hk-arch .group.svc rect { stroke: #7d8998; stroke-dasharray: 5 4; fill: #fafbfc; }
+    .hk-arch .group .gsub { font-size: 11px; font-weight: 400; fill: #545b64; }
     .hk-arch .node text { text-anchor: middle; }
     .hk-arch .nm { font-size: 12.5px; font-weight: 700; }
     .hk-arch .sub { font-size: 11px; fill: #545b64; }
@@ -127,18 +128,19 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
     <symbol id="i-sns" viewBox="0 0 64 64"><g fill="none" fill-rule="evenodd"><path fill="#e7157b" d="M0 0h64v64H0z"/><path fill="#fff" d="M14 31a1.001 1.001 0 0 1 0 2 1.001 1.001 0 0 1 0-2m19.396 20c-8.888 0-16.574-6.919-18.244-16.232A3 3 0 0 0 16.815 33H22v-2h-5.185a3 3 0 0 0-1.66-1.768C16.776 20.49 24.451 14 33.396 14c4.191 0 7.192.844 10.033 2.821l1.142-1.642C41.411 12.98 37.965 12 33.396 12c-10.002 0-18.57 7.322-20.255 17.14A2.99 2.99 0 0 0 11 32c0 1.353.906 2.486 2.139 2.859C14.88 45.248 23.456 53 33.396 53c4.232 0 8.333-1.409 12.189-4.189l-1.17-1.622C40.907 49.718 37.199 51 33.396 51m-8.334-21.541c1.395.378 3.029.541 4.372.541 1.282 0 2.826-.145 4.184-.474l-3.513 7.027A1 1 0 0 0 30 37v3.501a26 26 0 0 0-.399.331c-.394.33-1.169.981-1.601 1.142V37q0-.192-.071-.372zM29.434 26c2.599 0 4.581.566 5.335 1-.754.434-2.736 1-5.335 1-2.695 0-4.533-.601-5.216-1 .683-.399 2.521-1 5.216-1M27 44h1q.065 0 .128-.008c.966-.125 1.918-.924 2.758-1.628.259-.217.486-.412.66-.526.283-.185.454-.5.454-.838v-3.764l4.592-9.183c.258-.308.408-.657.408-1.053 0-2.201-4.525-3-7.566-3-2.989 0-7.434.799-7.434 3 0 .317.101.601.268.862L26 37.192V43a1 1 0 0 0 1 1m22-1a1.001 1.001 0 0 1 0 2 1.001 1.001 0 0 1 0-2m0-24a1.001 1.001 0 0 1 0 2 1.001 1.001 0 0 1 0-2m2 12a1.001 1.001 0 0 1 0 2 1.001 1.001 0 0 1 0-2m-7 2h4.185A2.99 2.99 0 0 0 51 35c1.654 0 3-1.346 3-3s-1.346-3-3-3a2.99 2.99 0 0 0-2.815 2H44V21h2.185A2.99 2.99 0 0 0 49 23c1.654 0 3-1.346 3-3s-1.346-3-3-3a2.99 2.99 0 0 0-2.815 2H43a1 1 0 0 0-1 1v11h-5v2h5v11a1 1 0 0 0 1 1h3.185A2.99 2.99 0 0 0 49 47c1.654 0 3-1.346 3-3s-1.346-3-3-3a2.99 2.99 0 0 0-2.815 2H44z"/></g></symbol>
     <symbol id="i-eventbridge" viewBox="0 0 48 48"><path fill="#e7157b" fill-rule="evenodd" d="m23.853 36.592.784 6.188-1.985.252-.783-6.188zm-8.558-1.155 1.84.786-2.456 5.755-1.839-.785zm14.574-1.844 3.811 4.963-1.585 1.218-3.812-4.962zm-19.55-2.616 1.2 1.599-5.035 3.781-1.2-1.599zM25.72 15.768a1 1 0 0 1 .866.5l1.51 2.616-1.733 1-1.22-2.116h-7.69l-3.845 6.659 3.845 6.659h7.69l1.998-3.463 1.733 1-2.288 3.963c-.179.309-.509.5-.866.5h-8.844a1 1 0 0 1-.866-.5l-4.422-7.659a1 1 0 0 1 0-1l4.422-7.659c.178-.31.508-.5.866-.5zm13.886 1.507 5.934 5.934a1 1 0 0 1 0 1.414l-5.934 5.934-1.414-1.414 4.227-4.227H20.712v-2H42.42l-4.227-4.227zm-31.34 7.376.251 1.985-6.266.793L2 25.444zm-4.39-8.908 5.817 2.408-.765 1.848-5.818-2.408zm32.145-4.068 1.201 1.599-5.035 3.782-1.2-1.6zM10.413 8.258l3.811 4.963-1.586 1.218-3.81-4.962zm17.414-2.204 1.84.785-2.455 5.756-1.84-.785zM19.855 5l.783 6.188-1.984.252-.783-6.188z"/></symbol>
   </defs>
-  <rect class="bg" width="1248" height="1152"/>
+  <rect class="bg" width="1444" height="1152"/>
   <text class="head" x="16" y="25">huddle-kit on AWS</text>
   <text class="headsub" x="166" y="25">One CloudFormation stack in us-east-1. No servers and no VPC: nothing runs while nobody is on the site.</text>
 
   <g id="groups">
-    <g class="group cloud"><rect x="150" y="40" width="1082" height="1068"/><use href="#i-cloud" x="150" y="40" width="32" height="32"/><text x="190" y="60.5">AWS Cloud</text></g>
-    <g class="group region"><rect x="335" y="70" width="887" height="1028"/><use href="#i-region" x="335" y="70" width="32" height="32"/><text x="375" y="90.5">Region: us-east-1 (N. Virginia)</text></g>
+    <g class="group cloud"><rect x="150" y="40" width="1280" height="1068"/><use href="#i-cloud" x="150" y="40" width="32" height="32"/><text x="190" y="60.5">AWS Cloud</text></g>
+    <g class="group region"><rect x="335" y="70" width="1085" height="1028"/><use href="#i-region" x="335" y="70" width="32" height="32"/><text x="375" y="90.5">Region: us-east-1 (N. Virginia)</text></g>
     <g class="group svc"><rect x="155" y="355" width="170" height="250" rx="4"/><use href="#i-cloudfront" x="155" y="355" width="24" height="24"/><text x="187" y="371.5">Amazon CloudFront</text></g>
     <g class="group svc"><rect x="668" y="125" width="316" height="287" rx="4"/><use href="#i-bedrock" x="668" y="125" width="24" height="24"/><text x="700" y="141.5">Amazon Bedrock: the team helper</text></g>
     <g class="group svc"><rect x="1008" y="125" width="200" height="287" rx="4"/><use href="#i-cloudwatch" x="1008" y="125" width="24" height="24"/><text x="1040" y="141.5">Amazon CloudWatch</text></g>
     <g class="group svc"><rect x="668" y="680" width="316" height="115" rx="4"/><use href="#i-dynamodb" x="668" y="680" width="24" height="24"/><text x="700" y="696.5">Amazon DynamoDB</text></g>
     <g class="group svc"><rect x="350" y="636" width="240" height="302" rx="4"/><text x="360" y="654">Stops against a runaway bill</text></g>
+    <g class="group svc"><rect x="1020" y="468" width="388" height="526" rx="4"/><text x="1070" y="487">The Agentic Cup</text><text class="gsub" x="1250" y="487">off unless switched on</text></g>
   </g>
 
   <g id="edges">
@@ -149,11 +151,11 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
     <path class="edge dash" id="e-cog-ses" d="M421 175L392 175Q385 175 385 182L385 306" marker-end="url(#hk-arrow)"/>
     <path class="edge dash" id="e-cog-inbox" d="M445 151L445 119Q445 112 438 112L82 112Q75 112 75 119L75 153" marker-end="url(#hk-arrow)"/>
     <path class="edge dash" id="e-ses-inbox" d="M361 330L135 330Q128 330 128 323L128 196Q128 189 121 189L97 189" marker-end="url(#hk-arrow)"/>
-    <path class="edge dash" id="e-alerts-inbox" d="M530 688L530 630Q530 623 523 623L145 623Q138 623 138 616L138 182Q138 175 131 175L97 175" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-alerts-inbox" d="M545 688L545 630Q545 623 538 623L145 623Q138 623 138 616L138 182Q138 175 131 175L97 175" marker-end="url(#hk-arrow)"/>
     <path class="edge dash" id="e-inbox-u" d="M75 232L75 496" marker-end="url(#hk-arrow)"/>
     <path class="edge dash" id="e-budget-inbox" d="M216 161L97 161" marker-end="url(#hk-arrow)"/>
     <path class="edge" id="e-cog-sgate" d="M469 175L593 175Q600 175 600 182L600 441Q600 448 607 448L956 448Q963 448 963 455L963 578Q963 585 956 585L930 585" marker-end="url(#hk-arrow)"/>
-    <path class="edge" id="e-sgate-s3" d="M906 561L906 539Q906 532 899 532L770 532" marker-end="url(#hk-arrow)"/>
+    <path class="edge" id="e-sgate-s3" d="M906 561L906 543Q906 536 899 536L770 536" marker-end="url(#hk-arrow)"/>
     <path class="edge" id="e-sgate-ddb" d="M906 644L906 680" marker-end="url(#hk-arrow)"/>
     <path class="edge" id="e-fn-s3" d="M469 520L722 520" marker-end="url(#hk-arrow)"/>
     <path class="edge" id="e-fn-ddb" d="M469 520L633 520Q640 520 640 527L640 729Q640 736 647 736L668 736" marker-end="url(#hk-arrow)"/>
@@ -161,7 +163,7 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
     <path class="edge" id="e-u-live" d="M75 592L75 957Q75 964 82 964L739 964Q746 964 746 957L746 944" marker-end="url(#hk-arrow)"/>
     <path class="edge" id="e-live-gate" d="M770 885L882 885" marker-end="url(#hk-arrow)"/>
     <path class="edge" id="e-gate-ddb" d="M906 861L906 795" marker-end="url(#hk-arrow)"/>
-    <path class="edge" id="e-gate-s3" d="M930 885L989 885Q996 885 996 878L996 515Q996 508 989 508L770 508" marker-end="url(#hk-arrow)"/>
+    <path class="edge" id="e-gate-s3" d="M930 885L989 885Q996 885 996 878L996 511Q996 504 989 504L770 504" marker-end="url(#hk-arrow)"/>
     <path class="edge" id="e-fn-guard" d="M469 520L633 520Q640 520 640 513L640 212Q640 205 647 205L722 205" marker-end="url(#hk-arrow)"/>
     <path class="edge" id="e-guard-model" d="M770 205L882 205" marker-end="url(#hk-arrow)"/>
     <path class="edge" id="e-fn-kb" d="M469 520L633 520Q640 520 640 513L640 352Q640 345 647 345L722 345" marker-end="url(#hk-arrow)"/>
@@ -178,6 +180,18 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
     <path class="edge dash" id="e-hourly-switch" d="M510 866L440 866" marker-end="url(#hk-arrow)"/>
     <path class="edge dash" id="e-switch-cf" d="M392 866L222 866Q215 866 215 859L215 588" marker-end="url(#hk-arrow)"/>
     <path class="edge dash" id="e-switch-alerts" d="M430 842L430 813Q430 806 437 806L523 806Q530 806 530 799L530 771" marker-end="url(#hk-arrow)"/>
+    <path class="edge" id="e-fn-cupguard" d="M469 520L633 520Q640 520 640 513L640 463Q640 456 647 456L1049 456Q1056 456 1056 463L1056 515Q1056 522 1063 522L1116 522" marker-end="url(#hk-arrow)"/>
+    <path class="edge" id="e-fn-coach" d="M469 520L633 520Q640 520 640 513L640 463Q640 456 647 456L1049 456Q1056 456 1056 463L1056 640Q1056 647 1063 647L1116 647" marker-end="url(#hk-arrow)"/>
+    <path class="edge" id="e-fn-runner" d="M469 520L633 520Q640 520 640 513L640 463Q640 456 647 456L1049 456Q1056 456 1056 463L1056 765Q1056 772 1063 772L1116 772" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-coach-s3" d="M1116 663L1043 663Q1036 663 1036 656L1036 527Q1036 520 1029 520L770 520" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-runner-s3" d="M1116 788L1043 788Q1036 788 1036 781L1036 527Q1036 520 1029 520L770 520" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-cuptimer-s3" d="M1116 923L1043 923Q1036 923 1036 916L1036 527Q1036 520 1029 520L770 520" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-coach-coachmodel" d="M1164 649L1308 649" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-runner-players" d="M1164 774L1308 774" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-coach-logs" d="M1164 665L1229 665Q1236 665 1236 658L1236 447Q1236 440 1229 440L1197 440Q1190 440 1190 433L1190 412" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-runner-logs" d="M1164 790L1229 790Q1236 790 1236 783L1236 447Q1236 440 1229 440L1197 440Q1190 440 1190 433L1190 412" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-cuptimer-runner" d="M1140 891L1140 853" marker-end="url(#hk-arrow)"/>
+    <path class="edge dash" id="e-cupticks-cuptimer" d="M1312 915L1164 915" marker-end="url(#hk-arrow)"/>
   </g>
 
   <g id="nodes">
@@ -197,17 +211,24 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
     <g class="node" id="n-kb"><rect class="halo" x="718" y="317" width="56" height="56" rx="7"/><use href="#i-bedrock" x="722" y="321" width="48" height="48"/><text class="nm" x="746" y="386">Knowledge Base</text><text class="sub" x="746" y="399">search, Titan embeddings</text></g>
     <g class="node" id="n-vectors"><rect class="halo" x="882" y="321" width="48" height="48" rx="7"/><use href="#i-vectors" x="886" y="325" width="40" height="40"/><text class="nm" x="906" y="382">Amazon S3 Vectors</text><text class="sub" x="906" y="395">the search index</text></g>
     <g class="node" id="n-hlog"><rect class="halo" x="1084" y="181" width="48" height="48" rx="7"/><use href="#i-masked-log" x="1088" y="185" width="40" height="40"/><text class="nm" x="1108" y="242">Helper log</text><text class="sub" x="1108" y="255">30 days, details masked</text></g>
-    <g class="node" id="n-logs"><rect class="halo" x="1084" y="321" width="48" height="48" rx="7"/><use href="#i-logs" x="1088" y="325" width="40" height="40"/><text class="nm" x="1108" y="382">Logs and dashboard</text><text class="sub" x="1108" y="395">14 days, numbers only</text></g>
+    <g class="node" id="n-logs"><rect class="halo" x="1084" y="321" width="48" height="48" rx="7"/><use href="#i-logs" x="1088" y="325" width="40" height="40"/><text class="nm" x="1108" y="382">Logs and dashboards</text><text class="sub" x="1108" y="395">numbers only</text></g>
     <g class="node" id="n-s3"><rect class="halo" x="718" y="492" width="56" height="56" rx="7"/><use href="#i-s3" x="722" y="496" width="48" height="48"/><text class="nm" x="746" y="561">Amazon S3 bucket</text><text class="sub" x="746" y="574">private: JSON records,</text><text class="sub" x="746" y="587">photos, documents</text></g>
     <g class="node" id="n-sgate"><rect class="halo" x="878" y="557" width="56" height="56" rx="7"/><use href="#i-lambda" x="882" y="561" width="48" height="48"/><text class="nm" x="906" y="626">AWS Lambda</text><text class="sub" x="906" y="639">sign-up gate</text></g>
     <g class="node" id="n-chats"><rect class="halo" x="742" y="711" width="48" height="48" rx="7"/><use href="#i-table" x="746" y="715" width="40" height="40"/><text class="nm" x="766" y="772">Chats table</text><text class="sub" x="766" y="785">messages, live passes</text></g>
     <g class="node" id="n-counters"><rect class="halo" x="882" y="711" width="48" height="48" rx="7"/><use href="#i-table" x="886" y="715" width="40" height="40"/><text class="nm" x="906" y="772">Counters table</text><text class="sub" x="906" y="785">rate limits, daily caps</text></g>
     <g class="node" id="n-live"><rect class="halo" x="718" y="857" width="56" height="56" rx="7"/><use href="#i-appsync" x="722" y="861" width="48" height="48"/><text class="nm" x="746" y="926">AWS AppSync Events</text><text class="sub" x="746" y="939">WebSocket channels</text></g>
     <g class="node" id="n-gate"><rect class="halo" x="878" y="857" width="56" height="56" rx="7"/><use href="#i-lambda" x="882" y="861" width="48" height="48"/><text class="nm" x="906" y="926">AWS Lambda</text><text class="sub" x="906" y="939">chat gate: who may listen</text></g>
-    <g class="node" id="n-alarms"><rect class="halo" x="392" y="688" width="48" height="48" rx="7"/><use href="#i-alarm" x="396" y="692" width="40" height="40"/><text class="nm" x="416" y="749">CloudWatch alarms</text><text class="sub" x="416" y="762">6 on the front door,</text><text class="sub" x="416" y="775">8 on other parts</text></g>
+    <g class="node" id="n-alarms"><rect class="halo" x="392" y="688" width="48" height="48" rx="7"/><use href="#i-alarm" x="396" y="692" width="40" height="40"/><text class="nm" x="416" y="749">CloudWatch alarms</text><text class="sub" x="416" y="762">6 on the front door,</text><text class="sub" x="416" y="775">8 more, 12 with the cup</text></g>
     <g class="node" id="n-alerts"><rect class="halo" x="502" y="684" width="56" height="56" rx="7"/><use href="#i-sns" x="506" y="688" width="48" height="48"/><text class="nm" x="530" y="753">Amazon SNS</text><text class="sub" x="530" y="766">alert topic</text></g>
     <g class="node" id="n-switch"><rect class="halo" x="388" y="838" width="56" height="56" rx="7"/><use href="#i-lambda" x="392" y="842" width="48" height="48"/><text class="nm" x="416" y="907">AWS Lambda</text><text class="sub" x="416" y="920">the switch</text></g>
     <g class="node" id="n-hourly"><rect class="halo" x="506" y="842" width="48" height="48" rx="7"/><use href="#i-eventbridge" x="510" y="846" width="40" height="40"/><text class="nm" x="530" y="903">EventBridge rule</text><text class="sub" x="530" y="916">once an hour</text></g>
+    <g class="node" id="n-cupguard"><rect class="halo" x="1112" y="502" width="56" height="56" rx="7"/><use href="#i-bedrock" x="1116" y="506" width="48" height="48"/><text class="nm" x="1140" y="571">Guardrails</text><text class="sub" x="1140" y="584">checks typed notes</text><text class="sub" x="1140" y="597">and written reviews</text></g>
+    <g class="node" id="n-coach"><rect class="halo" x="1112" y="627" width="56" height="56" rx="7"/><use href="#i-bedrock" x="1116" y="631" width="48" height="48"/><text class="nm" x="1140" y="696">Bedrock AgentCore</text><text class="sub" x="1140" y="709">assistant coach:</text><text class="sub" x="1140" y="722">one session a review</text></g>
+    <g class="node" id="n-coachmodel"><rect class="halo" x="1304" y="627" width="56" height="56" rx="7"/><use href="#i-nova" x="1308" y="631" width="48" height="48"/><text class="nm" x="1332" y="696">Amazon Nova 2 Lite</text><text class="sub" x="1332" y="709">the assistant</text><text class="sub" x="1332" y="722">coach's model</text></g>
+    <g class="node" id="n-runner"><rect class="halo" x="1112" y="752" width="56" height="56" rx="7"/><use href="#i-bedrock" x="1116" y="756" width="48" height="48"/><text class="nm" x="1140" y="821">Bedrock AgentCore</text><text class="sub" x="1140" y="834">match runner:</text><text class="sub" x="1140" y="847">one session a game</text></g>
+    <g class="node" id="n-players"><rect class="halo" x="1304" y="752" width="56" height="56" rx="7"/><use href="#i-nova" x="1308" y="756" width="48" height="48"/><text class="nm" x="1332" y="821">Amazon Nova Micro</text><text class="sub" x="1332" y="834">the ten players' model</text></g>
+    <g class="node" id="n-cuptimer"><rect class="halo" x="1112" y="887" width="56" height="56" rx="7"/><use href="#i-lambda" x="1116" y="891" width="48" height="48"/><text class="nm" x="1140" y="956">AWS Lambda</text><text class="sub" x="1140" y="969">the cup's timer:</text><text class="sub" x="1140" y="982">Friday's games</text></g>
+    <g class="node" id="n-cupticks"><rect class="halo" x="1308" y="891" width="48" height="48" rx="7"/><use href="#i-eventbridge" x="1312" y="895" width="40" height="40"/><text class="nm" x="1332" y="956">EventBridge rule</text><text class="sub" x="1332" y="969">once a minute,</text><text class="sub" x="1332" y="982">around the weekend</text></g>
   </g>
 
   <g id="tags">
@@ -217,7 +238,7 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
     <g class="tag" data-edge="fn-ddb"><circle cx="640" cy="572" r="9.5"/><text class="num" x="640" y="575.8">4</text><text class="lbl" x="626" y="576" text-anchor="end">limits, messages</text></g>
     <g class="tag" data-edge="fn-cog"><circle cx="445" cy="440" r="9.5"/><text class="num" x="445" y="443.8">5</text><text class="lbl" x="459" y="444" text-anchor="start">codes, tokens</text></g>
     <g class="tag" data-edge="cog-sgate"><circle cx="600" cy="300" r="9.5"/><text class="num" x="600" y="303.8">6</text><text class="lbl" x="587" y="304" text-anchor="end">may they sign up?</text></g>
-    <g class="tag" data-edge="sgate-s3"><circle cx="838" cy="532" r="9.5"/><text class="num" x="838" y="535.8">7</text></g>
+    <g class="tag" data-edge="sgate-s3"><circle cx="838" cy="536" r="9.5"/><text class="num" x="838" y="539.8">7</text></g>
     <g class="tag" data-edge="sgate-ddb"><text class="lbl" x="918" y="666" text-anchor="start">counts</text></g>
     <g class="tag" data-edge="cog-inbox"><circle cx="190" cy="112" r="9.5"/><text class="num" x="190" y="115.8">8</text><text class="lbl" x="206" y="105" text-anchor="start">6-digit code by email</text></g>
     <g class="tag" data-edge="inbox-u"><text class="lbl" x="86" y="420" text-anchor="start">reads it</text></g>
@@ -243,19 +264,29 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
     <g class="tag" data-edge="alarms-alerts"><circle cx="471" cy="712" r="9.5"/><text class="num" x="471" y="715.8">27</text></g>
     <g class="tag" data-edge="switch-alerts"><circle cx="478" cy="806" r="9.5"/><text class="num" x="478" y="809.8">27</text></g>
     <g class="tag" data-edge="alerts-inbox"><circle cx="300" cy="623" r="9.5"/><text class="num" x="300" y="626.8">28</text><text class="lbl" x="300" y="639" text-anchor="middle">alert email</text></g>
+    <g class="tag" data-edge="fn-cupguard"><circle cx="1088" cy="522" r="9.5"/><text class="num" x="1088" y="525.8">16</text></g>
+    <g class="tag" data-edge="fn-coach"><circle cx="1088" cy="647" r="9.5"/><text class="num" x="1088" y="650.8">29</text></g>
+    <g class="tag" data-edge="fn-runner"><circle cx="1088" cy="772" r="9.5"/><text class="num" x="1088" y="775.8">29</text></g>
+    <g class="tag" data-edge="runner-players"><circle cx="1284" cy="774" r="9.5"/><text class="num" x="1284" y="777.8">30</text></g>
+    <g class="tag" data-edge="coach-coachmodel"><circle cx="1284" cy="649" r="9.5"/><text class="num" x="1284" y="652.8">31</text></g>
+    <g class="tag" data-edge="runner-s3"><circle cx="930" cy="520" r="9.5"/><text class="num" x="930" y="523.8">32</text></g>
+    <g class="tag" data-edge="cupticks-cuptimer"><circle cx="1262" cy="915" r="9.5"/><text class="num" x="1262" y="918.8">33</text><text class="lbl" x="1212" y="907" text-anchor="middle">tick</text></g>
+    <g class="tag" data-edge="cuptimer-runner"><circle cx="1140" cy="877" r="9.5"/><text class="num" x="1140" y="880.8">34</text></g>
+    <g class="tag" data-edge="runner-logs"><circle cx="1236" cy="560" r="9.5"/><text class="num" x="1236" y="563.8">35</text><text class="lbl" x="1252" y="564" text-anchor="start">numbers only</text></g>
   </g>
 
   <g class="note">
     <text class="nt" x="700" y="1005">Not drawn</text>
-    <text x="700" y="1021">IAM roles: each function and each Bedrock part has its own, limited to this stack's own parts.</text>
-    <text x="700" y="1036">An own domain is optional: a certificate from AWS Certificate Manager on the distribution.</text>
-    <text x="700" y="1051">Amazon SES is only in use when the stack is given a sender address. The switch can be left out.</text>
-    <text x="700" y="1066">The alarms on the model, the guardrail and the two gates, and what the switch does then:</text>
-    <text x="700" y="1081">a lock on the site function's role, or a pause of a gate. AWS Budgets can start the switch too.</text>
+    <text x="700" y="1021">IAM roles: each function, each agent and each Bedrock part has its own, limited to this stack's own parts.</text>
+    <text x="700" y="1035">An own domain is optional: a certificate from AWS Certificate Manager on the distribution.</text>
+    <text x="700" y="1049">Amazon SES is only in use when the stack is given a sender address. The switch and the whole cup can be left out.</text>
+    <text x="700" y="1063">The alarms on the models, the guardrails, the agents and the two gates, and what the switch does then: a lock on the roles</text>
+    <text x="700" y="1077">of the site function and of the cup, or a pause of a gate. AWS Budgets can start the switch too. The cup's optional parts:</text>
+    <text x="700" y="1091">traces of its games in CloudWatch, and a second model for the captain.</text>
   </g>
   <g class="key">
     <path class="edge" d="M152 1130H192" marker-end="url(#hk-arrow)"/><text x="200" y="1134">a call made while answering a request</text>
-    <path class="edge dash" d="M452 1130H492" marker-end="url(#hk-arrow)"/><text x="500" y="1134">outside a request: email, logs, reading documents, deploys</text>
+    <path class="edge dash" d="M452 1130H492" marker-end="url(#hk-arrow)"/><text x="500" y="1134">outside a request: email, logs, the cup's games, deploys</text>
     <g class="tag"><circle cx="862" cy="1130" r="9.5"/><text class="num" x="862" y="1133.8">1</text></g><text x="878" y="1134">the numbers are explained in docs/ARCHITECTURE.md</text>
   </g>
 </svg>
@@ -279,9 +310,10 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
     <div><b>Chats and limits (DynamoDB)</b><code>app/huddle/chats.py</code>. The chats table holds every message, keyed by chat and then by time. The counters table holds "so many a minute per person" and "so many model calls a day", at a fixed tiny capacity that cannot run up a bill.</div>
     <div><b>Live chat (AppSync Events)</b><code>app/huddle/aws/push.py</code>. Open pages hold a WebSocket and get each message as it is stored. Only the site function may publish. Another small function, the chat gate, decides who may listen, with a role that can only read.</div>
     <div><b>Team helper (Bedrock)</b><code>app/huddle/helper.py</code>. Amazon Nova Micro answers from the schedule, the rules, the team notes and a coach's documents. A guardrail checks each question and each answer. A Knowledge Base on S3 Vectors finds the passages that fit. The model never sees the roster, addresses, photos or chats, and it changes nothing by itself.</div>
-    <div><b>Watching and cost</b>CloudWatch keeps the functions' logs for 14 days and draws one dashboard from numbers only. What people ask the helper can be kept for 30 days with personal details masked. The budget emails the first coach on the way up.</div>
-    <div><b>Stops against a runaway bill</b><code>app/huddle/visitors.py</code>, <code>app/huddle/switch.py</code>. Inside the site function, a daily allowance for people who are not signed in: past it they see a resting page and the team works on. At the front door, alarms on CloudFront's request count: a busy hour emails the first coach, and a flood starts the switch, which disables the distribution and enables it again about half a day later. Not in the picture: the same switch turns off only the paid extras (the helper and announcement email) when AWS's own count of model calls runs far past the daily cap, pauses the live chat's gate or the sign-up gate when one is flooded, and acts when the month's bill passes the budget.</div>
-    <div><b>Deploying</b><code>template.yaml</code> is the whole stack. A person runs <code>sam deploy</code> from a laptop, or starts the Deploy workflow on GitHub. The workflow borrows a role for an hour, stores no AWS key, lists what would change in plain words, and waits for a person's yes.</div>
+    <div><b>The Agentic Cup (Bedrock AgentCore)</b><code>app/cup/</code>, <code>app/huddle/cups.py</code>, <code>agents/</code>. A flag football game between teams of five AI players that members coach with short notes. It is off in a fresh copy, and then none of its boxes exist. The site never asks a model for it: a match runner plays each game in a session of its own, and an assistant coach writes reviews. Each has a role that reaches the cup's records and nothing else the team saved. <a href="https://github.com/wilsonkichoi/huddle-kit/blob/main/docs/CUP.md">docs/CUP.md</a> has the costs, which are estimates until it has run on AWS.</div>
+    <div><b>Watching and cost</b>CloudWatch keeps the functions' logs for 14 days and draws a dashboard for the helper, and one for the Agentic Cup where it is on, from numbers only. What people ask the helper can be kept for 30 days with personal details masked. The budget emails the first coach on the way up.</div>
+    <div><b>Stops against a runaway bill</b><code>app/huddle/visitors.py</code>, <code>app/huddle/switch.py</code>. Inside the site function, a daily allowance for people who are not signed in: past it they see a resting page and the team works on. At the front door, alarms on CloudFront's request count: a busy hour emails the first coach, and a flood starts the switch, which disables the distribution and enables it again about half a day later. Not in the picture: the same switch turns off only the paid extras (the helper, announcement email and the Agentic Cup) when AWS's own count of model calls runs far past what the team is allowed, pauses the live chat's gate or the sign-up gate when one is flooded, and acts when the month's bill passes the budget.</div>
+    <div><b>Deploying</b><code>template.yaml</code> is the whole stack. A person runs <code>sam deploy</code> from a laptop, or starts the Deploy workflow on GitHub. The workflow borrows a role for an hour, stores no AWS key, builds the cup's agents only where the cup is on, lists what would change in plain words, and waits for a person's yes.</div>
   </div>
 </main>
 
@@ -378,6 +410,54 @@ const FLOWS=[
     S('fn-ses','email, if set up','If the stack has a sender address and the coach ticked the box, Amazon SES emails coaches and parents, one copy each.',['fn','ses']),
     S('ses-inbox','schedule change','Nobody sees another family\'s address. Players and guests are never emailed.',['ses','inbox']),
   ]},
+  // The Agentic Cup. Off in a fresh copy, and not run on AWS yet: say so in each note.
+  {id:'cupteam',name:'Cup: coach your team',note:'Members, where the team has the Agentic Cup on. Everything is decided before a game: nobody steers a player during one. Not run on AWS yet.',steps:[
+    S(IN,'a style, a note','A member picks how their five AI players lean (attacking, balanced or defensive) and may change seven short coaching notes: one for the whole team, one for each position with the ball, one for the defense.',['users','cf','fn']),
+    S('fn-s3','may they type?','Ready-made notes need no check. For a note in the member\'s own words, the function looks at who the coach lets type. Players may only once a coach has confirmed that their parents know.',['fn','s3']),
+    S('-fn-s3','names, contacts','Code checks the words first, for free: at most 300 characters, no address, phone number or link, and no name from the roster.',['s3','fn']),
+    S('fn-ddb','10 checks a day','The last check costs a little, so each person has ten of them a day.',['fn','counters']),
+    S('fn-cupguard','the words only','The cup\'s own guardrail reads the note. It turns away abuse and attempts to trick the model, and is never told who wrote it.',['fn','cupguard']),
+    S('-fn-cupguard','passed or not','A note that is refused is not saved. If the guardrail cannot be reached, that counts as refused too.',['cupguard','fn']),
+    S('fn-s3','save the team','The team is saved with a made-up number. A typed note gets a stamp of its exact words, and a game uses it only while the stamp fits.',['fn','s3']),
+    S(OUT,'your team','The Cup page shows the five players and their notes. A coach can read every typed note and set it back.',['fn','cf','users']),
+  ]},
+  {id:'cupgame',name:'Cup: a practice game',note:'Your five AI players against the computer\'s team. Up to 10 games a week, Monday noon to Friday 6 p.m. Not run on AWS yet.',steps:[
+    S(IN,'start a game','A member presses the button. The browser sends "practice" and nothing else, so it cannot change a result.',['users','cf','fn']),
+    S('fn-s3','write the game','The function checks what is left of the member\'s week, sets the game\'s questions to the model aside, and writes the game\'s record: the two teams\' styles and the notes. No name and no address.',['fn','s3']),
+    S('fn-runner','the game\'s number','It asks the match runner on Bedrock AgentCore for a session and sends the game\'s number, nothing more. The runner answers "started" at once.',['fn','runner']),
+    S('-runner-s3','read the game','The runner plays in the background, on a small computer of its own that AWS starts for this one game. It reads everything else from the record.',['s3','runner']),
+    S('runner-players','what now?','Each player is an agent of its own. Before a play, at its start and every second after it, everyone who has a choice is asked at the same moment: here is where all ten stand, pick from this list.',['runner','players']),
+    S('-runner-players','a pick','Each answer is a pick from a list, never a sentence. Code checks it, moves the players and keeps the score. Whoever takes longer than 1.2 seconds follows fixed rules for that one choice, so a game never waits.',['players','runner']),
+    S('runner-s3','save each play','After every play the game is saved. The runner also looks at the off switch every 30 seconds and stops between two plays if it says off.',['runner','s3']),
+    S(IN,'any news?','Meanwhile the open page keeps asking for finished plays.',['users','cf','fn']),
+    S('fn-s3','finished plays','The function reads them from the record. It plays the saved choices again to work out where everyone stood.',['fn','s3']),
+    S(OUT,'plays to draw','The page draws them like the tap game on the Play page. The film room shows what each player chose, why, and whether the AI or the fixed rules chose.',['fn','cf','users']),
+    S('runner-logs','numbers','The runner logs one line for each choice: numbers and picks. A minute after the game AWS takes its computer away, and nothing is running.',['runner','logs']),
+  ]},
+  {id:'cupfriday',name:'Cup: Friday evening',note:'Member against member, five rounds, one table. Nobody has to have a page open. Not run on AWS yet.',steps:[
+    S('cupticks-cuptimer','tick','Around the weekend an EventBridge rule wakes the cup\'s timer once a minute. It looks at the team\'s own clock and does nothing until Friday, 6 p.m.',['cupticks','cuptimer']),
+    S('cuptimer-s3','lock and draw','At 6 p.m. it locks every team as it stands and draws five rounds. What a member changes after that counts for next week. The computer\'s team fills the gaps.',['cuptimer','s3']),
+    S('cuptimer-s3','write the games','It writes a record for each game that is about to start, as the site does for practice.',['cuptimer','s3']),
+    S('cuptimer-runner','start three','It asks the match runner for the games by their numbers, three at a time at most. Rounds start ten minutes apart or later.',['cuptimer','runner']),
+    S(['runner-players','-runner-players'],'ten players choose','Each game is played as in practice, but now both teams are AI players that a member coached.',['runner','players']),
+    S('runner-s3','save each play','Every finished play is saved, and at the end the score.',['runner','s3']),
+    S('-cuptimer-s3','how is it going?','At each tick the timer reads the games. One that stopped half-way gets a fresh session, twice at most, and is then played out by the fixed rules. A tick that is missed or comes twice changes nothing.',['s3','cuptimer']),
+    S(IN,'the table','Members open the Cup page, during the evening or days later.',['users','cf','fn']),
+    S('fn-s3','table, games','The function works out the table from the finished games: 3 points for a win, 1 for a tie.',['fn','s3']),
+    S(OUT,'table, games','Every member can watch any cup game, with both teams\' names. Nobody sees another team\'s notes. A cup that cannot be finished by Sunday, 6 p.m., is called off.',['fn','cf','users']),
+  ]},
+  {id:'cupreview',name:'Cup: ask the assistant coach',note:'Two reviews a week each. A button and a pick from a list, no box to type in. Not run on AWS yet.',steps:[
+    S(IN,'review my games','A member asks what to work on, and may pick what to look at from a list.',['users','cf','fn']),
+    S('fn-s3','write the request','The function writes down which games to look at (up to five, the member\'s own) and the team\'s notes. No name and no address.',['fn','s3']),
+    S('fn-coach','the review\'s number','It asks the assistant coach, the second agent on Bedrock AgentCore, for a session and sends the review\'s number, nothing more.',['fn','coach']),
+    S('-coach-s3','those games','The agent reads the request and the games it names. Its tools take no name and no team, so it cannot be asked for anyone else\'s games.',['s3','coach']),
+    S(['coach-coachmodel','-coach-coachmodel'],'look, then look again','This agent works in steps. The model asks for figures through its tools, code counts them, and the model decides what to look at next. It has 8 turns and 45 seconds.',['coach','coachmodel']),
+    S('coach-s3','save the review','The review has one shape: up to three findings, each naming the plays it rests on, and up to two suggestions. If the model gives none, fixed rules write a review from the figures.',['coach','s3']),
+    S(IN,'is it there?','The page asks every three seconds.',['users','cf','fn']),
+    S('fn-s3','read the review','The function reads the review and runs the checks of a typed note over every sentence: no name, no contact detail.',['fn','s3']),
+    S(['fn-cupguard','-fn-cupguard'],'all the sentences','Then the cup\'s guardrail reads them, once. A child may read this, so if any check refuses, the model\'s words are thrown away and the fixed rules write the review.',['fn','cupguard']),
+    S(OUT,'the review','The member reads it, and the coaches can. Nothing changes by itself: the member decides what to put in a note.',['fn','cf','users']),
+  ]},
   {id:'busy',name:'A busy day for visitors',note:'Only people who are not signed in are counted. Team members notice nothing.',steps:[
     S(IN,'request','Someone who is not signed in opens a page. It reaches the site function through CloudFront, like every request.',['users','cf','fn']),
     S('fn-ddb','count visitors','The function counts the request in the counters table, together with everyone else who is not a signed-in team member. Each running copy of the function writes its share once it has 25 requests or 15 seconds have passed, so a flood of visitors does not become a flood of writes.',['fn','counters']),
@@ -399,14 +479,15 @@ const FLOWS=[
     S(['switch-alerts','alerts-inbox'],'back on','It emails the first coach that the site is back. The owner can also set the switch to wait for a person every time, or to only send the email.',['switch','alerts','inbox']),
   ]},
   {id:'watch',name:'Watch use and cost',note:'For whoever runs the AWS account. Numbers, not words.',steps:[
-    S('fn-logs','log lines','The four functions write their logs to CloudWatch, kept 14 days. A dashboard draws the helper\'s questions, timings and tokens from them.',['fn','logs']),
+    S('fn-logs','log lines','The site\'s functions write their logs to CloudWatch, kept 14 days. A dashboard draws the helper\'s questions, timings and tokens from them.',['fn','logs']),
     S('model-hlog','masked record','Optional, switched on once per AWS account: what people ask the helper, kept 30 days, with phone numbers, addresses and names masked.',['model','hlog']),
-    S('fn-ddb','caps','The hard stops are the counters: the helper stops asking the model at its daily cap.',['fn','counters']),
+    S(['runner-logs'],'cup numbers','Where the Agentic Cup is on, its two agents write one line for every choice a player makes and for every review: who chose, how long it took, how many tokens. The cup\'s own dashboard is drawn from them. Never a name, never a word of a note.',['runner','coach','logs']),
+    S('fn-ddb','caps','The hard stops are the counts the site keeps itself: the helper stops asking the model at its daily cap. The cup has two limits a week, one for the players\' questions and one for reviews, counted in the bucket.',['fn','counters']),
     S('budget-inbox','budget alert','AWS Budgets emails the first coach at 80% of the monthly budget, and again if the month is heading over it. Past the budget it has the switch turn the paid extras off, and at twice the budget everything (not drawn). Its figures run up to a day behind, so it is the last net. The stops that act within minutes are in the two flows before this one.',['budget','inbox']),
   ]},
   {id:'deploy',name:'Publish a change',note:'A person says yes before anything changes. No AWS key is stored on GitHub.',steps:[
     S('dev-iam','who is asking','Someone starts the Deploy workflow by hand, from the main branch. An owner can also have it start on every merge. The tests run first. GitHub then proves to AWS which repository is asking.',['dev','iam']),
-    S('iam-cfn','list of changes','AWS lends the workflow a role for one hour. With it the workflow uploads the code, asks CloudFormation for the list of what would change, and writes that list in plain words on the run\'s page. It stops if the bucket, the chats, the sign-in list or the site\'s address would be replaced or removed. From a laptop, "sam deploy" shows the same list.',['iam','cfn']),
+    S('iam-cfn','list of changes','AWS lends the workflow a role for one hour. With it the workflow uploads the code (and the package of the cup\'s agents, only where the cup is on), asks CloudFormation for the list of what would change, and writes that list in plain words on the run\'s page. It stops if the bucket, the chats, the sign-in list or the site\'s address would be replaced or removed. From a laptop, "sam deploy" shows the same list.',['iam','cfn']),
     S('cfn-fn','update','Nothing has changed yet. A person says yes: in the AWS console, to their AI tool, or on GitHub where the owner switched that on. CloudFormation then carries the change out with a role of its own, and the workflow or the tool checks that the live site answers. The team\'s data is untouched: the bucket, the sign-in list and the chats are kept even if the stack is deleted.',['cfn','fn']),
   ]},
 ];
