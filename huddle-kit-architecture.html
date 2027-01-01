@@ -337,7 +337,7 @@ const FLOWS=[
     S('u-cf','GET /','The browser asks CloudFront for the site, over HTTPS.',['users','cf']),
     S('cf-fn','signed request','A small CloudFront Function stamps the request with the address the visitor typed and the visitor\'s IP. CloudFront then signs it and calls the site function, which refuses anything CloudFront did not sign.',['stamp','cf','fn']),
     S('fn-s3','team settings','The function reads the team\'s name, colours and switches from the private bucket.',['fn','s3']),
-    S(OUT,'page + headers','It writes them into the page and adds the security headers. Home and the game show right away, and as much of the schedule as the team shows visitors: all of it, the times without the places, or none. Nothing is cached at the edge, so nothing private can be cached by mistake.',['fn','cf','users']),
+    S(OUT,'page + headers','It writes them into the page and adds the security headers. Home and the game show right away, and as much of the schedule as the team shows visitors: all of it, the times without the places, or none. The team\'s news comes along with the schedule: the newest posts for a member, only the scores of games for a visitor. Nothing is cached at the edge, so nothing private can be cached by mistake.',['fn','cf','users']),
   ]},
   {id:'signin',name:'Sign in',note:'An email address, then a 6-digit code. No password.',steps:[
     S(IN,'email address','The person types their email address. It reaches the function through CloudFront, like every request.',['users','cf','fn']),
@@ -414,7 +414,7 @@ const FLOWS=[
     S(['-guard-model','-fn-guard'],'tool call','The model calls the tool with the event and the new time. Code checks that against the real schedule. Nothing has changed yet.',['model','guard','fn']),
     S(OUT,'before and after','The coach sees a card with the event before and after.',['fn','cf','users']),
     S(IN,'Confirm','The coach confirms.',['users','cf','fn']),
-    S('fn-s3','save + notice','The function checks again that this is a coach, saves the change, and saves a notice for the home page. Where visitors may not see the places, they get a wording without the place.',['fn','s3']),
+    S('fn-s3','save + notice','The function checks again that this is a coach, saves the change, and saves a notice for the home page. Visitors get it without the reason the coach typed, and without the place where they may not see the places. A coach who cancels or moves a practice from the home page, without the helper, starts at this step.',['fn','s3']),
     S('fn-ddb','post','It posts the announcement in the parents\' thread, in words written by code, not by the model.',['fn','chats']),
     S(['fn-live','-u-live'],'announcement','Open chat pages get it live.',['fn','live','users']),
     S('fn-ses','email, if set up','If the stack has a sender address and the coach ticked the box, Amazon SES emails coaches and parents, one copy each.',['fn','ses']),
