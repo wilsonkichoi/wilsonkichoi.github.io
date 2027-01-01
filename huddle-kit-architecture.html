@@ -69,7 +69,7 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
 <!-- architecture.svg: start. A copy, made by docs/sync-diagram.mjs. Do not edit it here. -->
 <svg xmlns="http://www.w3.org/2000/svg" class="hk-arch" viewBox="0 0 1444 1152" role="img" aria-labelledby="hk-arch-title hk-arch-desc">
   <title id="hk-arch-title">huddle-kit on AWS: architecture</title>
-  <desc id="hk-arch-desc">People reach the site through Amazon CloudFront, which signs every request to one AWS Lambda function. The function reads and writes a private Amazon S3 bucket and two Amazon DynamoDB tables, asks Amazon Cognito to email sign-in codes (Cognito asks a second Lambda function, the sign-up gate, before it creates an account), publishes chat messages to AWS AppSync Events, which delivers them to browsers over a WebSocket after a third Lambda function has checked who may listen, and asks Amazon Bedrock (a guardrail, the Amazon Nova Micro model and a Knowledge Base on Amazon S3 Vectors) for the team helper. A group of its own, the Agentic Cup, is only made where the stack switches it on: a guardrail that checks typed notes and written reviews, and two agents on Amazon Bedrock AgentCore that the site function starts by a number. The match runner plays one game a session and asks Amazon Nova Micro for the ten players. The assistant coach writes one review a session and asks Amazon Nova 2 Lite. On Friday evening an Amazon EventBridge rule wakes one more Lambda function once a minute, the cup's timer, which starts the games on the match runner. All three read and save the cup's records in the same bucket. Amazon CloudWatch keeps logs and dashboards, and its alarms watch how many requests reach CloudFront: in a flood they start a fourth Lambda function, the switch, which disables the distribution and enables it again later, checked once an hour by an Amazon EventBridge rule. Not drawn: more alarms watch the models, the guardrails, the agents and the two gate functions, and the same switch then locks the paid extras, the cup among them, or pauses a gate, and AWS Budgets can start it too. Alerts reach the first coach by email through an Amazon SNS topic and from AWS Budgets. AWS CloudFormation creates everything from one stack.</desc>
+  <desc id="hk-arch-desc">People reach the site through Amazon CloudFront, which signs every request to one AWS Lambda function. The function reads and writes a private Amazon S3 bucket and two Amazon DynamoDB tables, asks Amazon Cognito to email sign-in codes (Cognito asks a second Lambda function, the sign-up gate, before it creates an account, and a third, the email gate, before it sends a code: that one uses up a ticket which the site function left in a table), publishes chat messages to AWS AppSync Events, which delivers them to browsers over a WebSocket after a fourth Lambda function has checked who may listen, and asks Amazon Bedrock (a guardrail, the Amazon Nova Micro model and a Knowledge Base on Amazon S3 Vectors) for the team helper. A group of its own, the Agentic Cup, is only made where the stack switches it on: a guardrail that checks typed notes and written reviews, and two agents on Amazon Bedrock AgentCore that the site function starts by a number. The match runner plays one game a session and asks Amazon Nova Micro for the ten players. The assistant coach writes one review a session and asks Amazon Nova 2 Lite. On Friday evening an Amazon EventBridge rule wakes one more Lambda function once a minute, the cup's timer, which starts the games on the match runner. All three read and save the cup's records in the same bucket. Amazon CloudWatch keeps logs and dashboards, and its alarms watch how many requests reach CloudFront: in a flood they start a fifth Lambda function, the switch, which disables the distribution and enables it again later, checked once an hour by an Amazon EventBridge rule. Not drawn: more alarms watch the models, the guardrails, the agents, the sign-up gate and the chat gate, and the same switch then locks the paid extras, the cup among them, or pauses one of those gates, and AWS Budgets can start it too. Alerts reach the first coach by email through an Amazon SNS topic and from AWS Budgets. AWS CloudFormation creates everything from one stack.</desc>
   <!-- The picture of the stack in template.yaml. Read docs/DIAGRAM.md before changing it.
        docs/architecture.html carries a copy of this file: after a change, run "node docs/sync-diagram.mjs". -->
   <style>
@@ -154,7 +154,9 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
     <path class="edge dash" id="e-alerts-inbox" d="M545 688L545 630Q545 623 538 623L145 623Q138 623 138 616L138 182Q138 175 131 175L97 175" marker-end="url(#hk-arrow)"/>
     <path class="edge dash" id="e-inbox-u" d="M75 232L75 496" marker-end="url(#hk-arrow)"/>
     <path class="edge dash" id="e-budget-inbox" d="M216 161L97 161" marker-end="url(#hk-arrow)"/>
-    <path class="edge" id="e-cog-sgate" d="M469 175L593 175Q600 175 600 182L600 441Q600 448 607 448L956 448Q963 448 963 455L963 578Q963 585 956 585L930 585" marker-end="url(#hk-arrow)"/>
+    <path class="edge" id="e-cog-sgate" d="M469 163L593 163Q600 163 600 170L600 441Q600 448 607 448L956 448Q963 448 963 455L963 578Q963 585 956 585L930 585" marker-end="url(#hk-arrow)"/>
+    <path class="edge" id="e-cog-egate" d="M469 187L523 187Q530 187 530 194L530 258" marker-end="url(#hk-arrow)"/>
+    <path class="edge" id="e-egate-ddb" d="M554 282L649 282Q656 282 656 289L656 645Q656 652 663 652L713 652Q720 652 720 659L720 680" marker-end="url(#hk-arrow)"/>
     <path class="edge" id="e-sgate-s3" d="M906 561L906 543Q906 536 899 536L770 536" marker-end="url(#hk-arrow)"/>
     <path class="edge" id="e-sgate-ddb" d="M906 644L906 680" marker-end="url(#hk-arrow)"/>
     <path class="edge" id="e-fn-s3" d="M469 520L722 520" marker-end="url(#hk-arrow)"/>
@@ -214,6 +216,7 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
     <g class="node" id="n-logs"><rect class="halo" x="1084" y="321" width="48" height="48" rx="7"/><use href="#i-logs" x="1088" y="325" width="40" height="40"/><text class="nm" x="1108" y="382">Logs and dashboards</text><text class="sub" x="1108" y="395">numbers only</text></g>
     <g class="node" id="n-s3"><rect class="halo" x="718" y="492" width="56" height="56" rx="7"/><use href="#i-s3" x="722" y="496" width="48" height="48"/><text class="nm" x="746" y="561">Amazon S3 bucket</text><text class="sub" x="746" y="574">private: JSON records,</text><text class="sub" x="746" y="587">photos, documents</text></g>
     <g class="node" id="n-sgate"><rect class="halo" x="878" y="557" width="56" height="56" rx="7"/><use href="#i-lambda" x="882" y="561" width="48" height="48"/><text class="nm" x="906" y="626">AWS Lambda</text><text class="sub" x="906" y="639">sign-up gate</text></g>
+    <g class="node" id="n-egate"><rect class="halo" x="502" y="254" width="56" height="56" rx="7"/><use href="#i-lambda" x="506" y="258" width="48" height="48"/><text class="nm" x="530" y="323">AWS Lambda</text><text class="sub" x="530" y="336">email gate</text></g>
     <g class="node" id="n-chats"><rect class="halo" x="742" y="711" width="48" height="48" rx="7"/><use href="#i-table" x="746" y="715" width="40" height="40"/><text class="nm" x="766" y="772">Chats table</text><text class="sub" x="766" y="785">messages, live passes</text></g>
     <g class="node" id="n-counters"><rect class="halo" x="882" y="711" width="48" height="48" rx="7"/><use href="#i-table" x="886" y="715" width="40" height="40"/><text class="nm" x="906" y="772">Counters table</text><text class="sub" x="906" y="785">rate limits, daily caps</text></g>
     <g class="node" id="n-live"><rect class="halo" x="718" y="857" width="56" height="56" rx="7"/><use href="#i-appsync" x="722" y="861" width="48" height="48"/><text class="nm" x="746" y="926">AWS AppSync Events</text><text class="sub" x="746" y="939">WebSocket channels</text></g>
@@ -237,10 +240,12 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
     <g class="tag" data-edge="fn-s3"><circle cx="520" cy="520" r="9.5"/><text class="num" x="520" y="523.8">3</text><text class="lbl" x="560" y="538" text-anchor="middle">records, photos</text></g>
     <g class="tag" data-edge="fn-ddb"><circle cx="640" cy="572" r="9.5"/><text class="num" x="640" y="575.8">4</text><text class="lbl" x="626" y="576" text-anchor="end">limits, messages</text></g>
     <g class="tag" data-edge="fn-cog"><circle cx="445" cy="440" r="9.5"/><text class="num" x="445" y="443.8">5</text><text class="lbl" x="459" y="444" text-anchor="start">codes, tokens</text></g>
-    <g class="tag" data-edge="cog-sgate"><circle cx="600" cy="300" r="9.5"/><text class="num" x="600" y="303.8">6</text><text class="lbl" x="587" y="304" text-anchor="end">may they sign up?</text></g>
+    <g class="tag" data-edge="cog-sgate"><circle cx="600" cy="384" r="9.5"/><text class="num" x="600" y="387.8">6</text><text class="lbl" x="587" y="388" text-anchor="end">may they sign up?</text></g>
     <g class="tag" data-edge="sgate-s3"><circle cx="838" cy="536" r="9.5"/><text class="num" x="838" y="539.8">7</text></g>
     <g class="tag" data-edge="sgate-ddb"><text class="lbl" x="918" y="666" text-anchor="start">counts</text></g>
     <g class="tag" data-edge="cog-inbox"><circle cx="190" cy="112" r="9.5"/><text class="num" x="190" y="115.8">8</text><text class="lbl" x="206" y="105" text-anchor="start">6-digit code by email</text></g>
+    <g class="tag" data-edge="cog-egate"><circle cx="530" cy="220" r="9.5"/><text class="num" x="530" y="223.8">8</text><text class="lbl" x="544" y="224" text-anchor="start">send it?</text></g>
+    <g class="tag" data-edge="egate-ddb"><circle cx="656" cy="624" r="9.5"/><text class="num" x="656" y="627.8">8</text><text class="lbl" x="670" y="628" text-anchor="start">uses up a ticket</text></g>
     <g class="tag" data-edge="inbox-u"><text class="lbl" x="86" y="420" text-anchor="start">reads it</text></g>
     <g class="tag" data-edge="fn-live"><circle cx="672" cy="885" r="9.5"/><text class="num" x="672" y="888.8">9</text><text class="lbl" x="682" y="872" text-anchor="middle">publish</text></g>
     <g class="tag" data-edge="u-live"><circle cx="178" cy="964" r="9.5"/><text class="num" x="178" y="967.8">10</text><text class="lbl" x="194" y="957" text-anchor="start">WebSocket (live chat)</text></g>
@@ -280,9 +285,9 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
     <text x="700" y="1021">IAM roles: each function, each agent and each Bedrock part has its own, limited to this stack's own parts.</text>
     <text x="700" y="1035">An own domain is optional: a certificate from AWS Certificate Manager on the distribution.</text>
     <text x="700" y="1049">Amazon SES is only in use when the stack is given a sender address. The switch and the whole cup can be left out.</text>
-    <text x="700" y="1063">The alarms on the models, the guardrails, the agents and the two gates, and what the switch does then: a lock on the roles</text>
-    <text x="700" y="1077">of the site function and of the cup, or a pause of a gate. AWS Budgets can start the switch too. The cup's optional parts:</text>
-    <text x="700" y="1091">traces of its games in CloudWatch, and a second model for the captain.</text>
+    <text x="700" y="1063">The alarms on the models, the guardrails, the agents, the sign-up gate and the chat gate, and what the switch does then:</text>
+    <text x="700" y="1077">a lock on the roles of the site function and of the cup, or a pause of one of those gates. AWS Budgets can start it too.</text>
+    <text x="700" y="1091">The cup's optional parts: traces of its games in CloudWatch, and a second model for the captain.</text>
   </g>
   <g class="key">
     <path class="edge" d="M152 1130H192" marker-end="url(#hk-arrow)"/><text x="200" y="1134">a call made while answering a request</text>
@@ -304,8 +309,8 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
 
   <div class="where">
     <div><b>The front door (CloudFront)</b>HTTPS and one address. A small CloudFront Function stamps each request with the address the visitor typed and the visitor's IP, so neither can be faked. CloudFront then signs the request, and the function's own address refuses anything unsigned. Nothing is cached at the edge.</div>
-    <div><b>The site function (Lambda)</b><code>app/huddle/entry.py</code> wires the services in; <code>app/huddle/app.py</code> routes every request, checks who is asking and adds the security headers. Plain Python, standard library only, no build step.</div>
-    <div><b>Sign-in (Cognito)</b><code>app/huddle/auth.py</code>. An email address and a 6-digit code, never a password. Cognito proves who owns an address; the team's invite list in the bucket decides who gets in, and as what: coach, parent, player or guest. A small function, the sign-up gate (<code>app/huddle/door.py</code>), lets Cognito ask that same list before it creates an account.</div>
+    <div><b>The site function (Lambda)</b><code>app/huddle/entry.py</code> wires the services in; <code>app/huddle/app.py</code> routes every request, checks who is asking and adds the security headers. The pages load nothing from other companies, not even their letters. Plain Python, standard library only, no build step.</div>
+    <div><b>Sign-in (Cognito)</b><code>app/huddle/auth.py</code>. An email address and a 6-digit code, never a password. Cognito proves who owns an address; the team's invite list in the bucket decides who gets in, and as what: coach, parent, player or guest. A person can sign out on one device or on all of them. A small function, the sign-up gate (<code>app/huddle/door.py</code>), lets Cognito ask that same list before it creates an account. Another, the email gate, lets Cognito ask before each email whether the site asked for it.</div>
     <div><b>The team's data (S3)</b>One private, encrypted bucket of small JSON files and photos. Saves are "only if unchanged", so two people cannot overwrite each other. Old versions are kept 30 days as an undo.</div>
     <div><b>Chats and limits (DynamoDB)</b><code>app/huddle/chats.py</code>. The chats table holds every message, keyed by chat and then by time. The counters table holds "so many a minute per person" and "so many model calls a day", at a fixed tiny capacity that cannot run up a bill.</div>
     <div><b>Live chat (AppSync Events)</b><code>app/huddle/aws/push.py</code>. Open pages hold a WebSocket and get each message as it is stored. Only the site function may publish. Another small function, the chat gate, decides who may listen, with a role that can only read.</div>
@@ -332,27 +337,32 @@ const FLOWS=[
     S('u-cf','GET /','The browser asks CloudFront for the site, over HTTPS.',['users','cf']),
     S('cf-fn','signed request','A small CloudFront Function stamps the request with the address the visitor typed and the visitor\'s IP. CloudFront then signs it and calls the site function, which refuses anything CloudFront did not sign.',['stamp','cf','fn']),
     S('fn-s3','team settings','The function reads the team\'s name, colours and switches from the private bucket.',['fn','s3']),
-    S(OUT,'page + headers','It writes them into the page and adds the security headers. Home, the schedule and the game show right away. Nothing is cached at the edge, so nothing private can be cached by mistake.',['fn','cf','users']),
+    S(OUT,'page + headers','It writes them into the page and adds the security headers. Home and the game show right away, and as much of the schedule as the team shows visitors: all of it, the times without the places, or none. Nothing is cached at the edge, so nothing private can be cached by mistake.',['fn','cf','users']),
   ]},
   {id:'signin',name:'Sign in',note:'An email address, then a 6-digit code. No password.',steps:[
     S(IN,'email address','The person types their email address. It reaches the function through CloudFront, like every request.',['users','cf','fn']),
-    S('fn-ddb','5 a minute?','The function counts the try in the counters table: at most 5 code requests a minute from one place.',['fn','counters']),
+    S('fn-ddb','5 a minute?','The function counts the try in the counters table: at most 5 code requests a minute from one place, and 5 codes a day for one address.',['fn','counters']),
     S('fn-s3','on the list?','It checks the team\'s invite list. Not on it: the same polite answer after the same wait, and no email, so the list cannot be probed.',['fn','s3']),
-    S('fn-cog','send a code','On the list: it asks Cognito to email a code to that address. It also saves a short note about this sign-in in the bucket for 15 minutes, and the browser only gets a random id for it.',['fn','cognito','s3']),
+    S('fn-ddb','write a ticket','On the list: it counts one more of the day\'s emails. When most of them are used, the rest are for people who had none yet that day. Then it writes a ticket in the counters table: a random number, good for this one address and for five minutes.',['fn','counters']),
+    S('fn-cog','send a code','It asks Cognito to email a code to that address, and hands it the ticket. It also saves a short note about this sign-in in the bucket for 15 minutes, and the browser only gets a random id for it.',['fn','cognito','s3']),
     S('cog-sgate','may they sign up?','Before Cognito creates an account for an address it has not seen, it asks the sign-up gate. Cognito\'s sign-up can be called from anywhere on the internet, so the site\'s rule is asked again here.',['cognito','sgate']),
     S('sgate-s3','the team\'s list','The gate reads the same invite list in the bucket. Not on it: no account and no email.',['sgate','s3']),
     S('sgate-ddb','count','While a coach has self sign-up switched on, the gate also counts the day\'s newcomers and wrong team codes, so a stranger cannot create accounts by the thousand.',['sgate','counters']),
     S('-cog-sgate','yes or no','Anything that goes wrong in the gate is a "no".',['sgate','cognito']),
+    S('cog-egate','may this email go?','Before it sends an email, Cognito asks the email gate, and passes the ticket along. So the site\'s limit on emails holds at Cognito too.',['cognito','egate']),
+    S('egate-ddb','uses up the ticket','The gate looks for the ticket and uses it up, in one step. Its role can do that and nothing else.',['egate','counters']),
+    S('-cog-egate','yes or no','No ticket, no email. This gate is a function of its own: the switch can pause the sign-up gate in a flood, and members still get their codes.',['egate','cognito']),
     S('cog-inbox','6-digit code','Cognito emails the code, through Amazon SES if the team set up its own sender. Only someone who can read that inbox gets it.',['cognito','inbox']),
     S('inbox-u','reads the code','The person reads the code and types it into the site.',['inbox','users']),
     S(IN,'code','The browser sends the code to the function.',['users','cf','fn']),
-    S('fn-cog','check code','The function hands it to Cognito. If it matches, Cognito returns signed tokens that say "this is that email address", and the function checks their signature.',['fn','cognito']),
-    S(OUT,'sign-in cookie','The function keeps the tokens in cookies the page\'s script cannot read. Signed in on this device for about six months.',['fn','cf','users']),
+    S('fn-ddb','6 tries','The function counts the try: 6 for one sign-in, from wherever they come. After that a new code is needed.',['fn','counters']),
+    S('fn-cog','check code','The function hands the code to Cognito. If it matches, Cognito returns signed tokens that say "this is that email address", and the function checks their signature.',['fn','cognito']),
+    S(OUT,'sign-in cookie','The function keeps the tokens in cookies the page\'s script cannot read. Signed in on this device for about six months, or until the person signs out, here or everywhere.',['fn','cf','users']),
   ]},
   {id:'members',name:'Open the squad or photos',note:'Team members only. Checked again on every request.',steps:[
     S(IN,'request + cookie','The browser asks for the roster or a photo. The sign-in cookie rides along.',['users','cf','fn']),
     S('fn-cog','public keys','The function checks that the token really was signed by this team\'s Cognito pool, using the pool\'s public keys (fetched once, then remembered for an hour).',['fn','cognito']),
-    S('fn-s3','still invited?','It looks the address up on the invite list. Removed by a coach means locked out at once.',['fn','s3']),
+    S('fn-s3','still invited?','It looks the address up on the invite list. Removed by a coach means locked out at once. It also refuses a sign-in from before the person pressed "Sign out everywhere".',['fn','s3']),
     S('-fn-s3','roster, photos','Invited: it reads the roster, the player pages or the photo from the private bucket.',['s3','fn']),
     S(OUT,'roster, photos','Only now do names and photos leave the function.',['fn','cf','users']),
   ]},
@@ -365,7 +375,7 @@ const FLOWS=[
     S('gate-ddb','pass, chat','The gate looks up the pass and the chat\'s record in the table.',['gate','chats']),
     S('gate-s3','member list','And the member list in the bucket: the same access rule as everywhere else on the site. The gate\'s role can only read.',['gate','s3']),
     S('-live-gate','yes or no','Anything unexpected is a "no".',['gate','live']),
-    S('-u-live','listening','The page is listening. When someone loses access, the chat moves to a new channel name and the old one goes silent.',['live','users']),
+    S('-u-live','listening','The page is listening. When someone loses access, or signs out everywhere, the chat moves to a new channel name and the old one goes silent.',['live','users']),
   ]},
   {id:'send',name:'Send a chat message',note:'Stored first, then delivered. Six messages a minute each.',steps:[
     S(IN,'message','Someone posts a message. It goes to the site function like any other request, not to the live service.',['users','cf','fn']),
@@ -376,10 +386,10 @@ const FLOWS=[
     S('-u-live','new message','AppSync sends it to every page that is listening to that chat.',['live','users']),
     S(OUT,'ok','The sender\'s page gets its copy back. If the live service is down, pages ask "anything new?" every 10 seconds instead.',['fn','cf','users']),
   ]},
-  {id:'ask',name:'Ask the helper',note:'Signed-in members only. 8 questions a minute each, 200 a day for the whole site.',steps:[
+  {id:'ask',name:'Ask the helper',note:'Signed-in members only. 8 questions a minute and 50 a day each, 200 a day for the whole site.',steps:[
     S(IN,'question','A member types "When is the next game?"',['users','cf','fn']),
-    S('fn-ddb','limits','The function checks the person\'s per-minute limit and the site\'s daily cap, because every question costs a little.',['fn','counters']),
-    S('fn-s3','schedule, notes','It reads the schedule, the team notes and the list of documents a coach uploaded.',['fn','s3']),
+    S('fn-ddb','limits','The function checks the person\'s limit for the minute and for the day, and the site\'s daily cap, because every question costs a little.',['fn','counters']),
+    S('fn-s3','schedule, notes','It reads the schedule, the team notes and the list of documents a coach uploaded. A note with a player\'s first name is left out.',['fn','s3']),
     S('fn-kb','search','If there are documents, or more than 40 notes, it asks the Knowledge Base what fits the question.',['fn','kb']),
     S('kb-vec','closest passages','The Knowledge Base turns the question into numbers (Titan embeddings) and finds the closest passages in the S3 Vectors index.',['kb','vectors']),
     S('-fn-kb','passages','The function checks every hit against what is stored now, so a note or document that was removed is never quoted.',['kb','fn']),
@@ -392,7 +402,7 @@ const FLOWS=[
   ]},
   {id:'teach',name:'Teach the helper',note:'Members, not guests. Nothing is saved without a click.',steps:[
     S(IN,'Save','The helper offered to remember "bring a mouthguard", and the member pressed Save. The model cannot save anything itself.',['users','cf','fn']),
-    S('fn-s3','write the note','The function checks the person once more, saves the note, and also writes it as a small text file under kb/docs/.',['fn','s3']),
+    S('fn-s3','write the note','The function checks the person once more, and that the note has no first name from the roster. Then it saves the note, and also writes it as a small text file under kb/docs/.',['fn','s3']),
     S('fn-kb','read again','It asks the Knowledge Base to read the documents again.',['fn','kb']),
     S(OUT,'saved','The member sees the note in the list. The next steps happen in the background.',['fn','cf','users']),
     S('kb-s3','reads kb/docs/','The Knowledge Base reads the notes and a coach\'s uploaded documents from the bucket. Its role can read that one folder and nothing else.',['kb','s3']),
@@ -404,7 +414,7 @@ const FLOWS=[
     S(['-guard-model','-fn-guard'],'tool call','The model calls the tool with the event and the new time. Code checks that against the real schedule. Nothing has changed yet.',['model','guard','fn']),
     S(OUT,'before and after','The coach sees a card with the event before and after.',['fn','cf','users']),
     S(IN,'Confirm','The coach confirms.',['users','cf','fn']),
-    S('fn-s3','save + notice','The function checks again that this is a coach, saves the change, and saves a notice for the home page.',['fn','s3']),
+    S('fn-s3','save + notice','The function checks again that this is a coach, saves the change, and saves a notice for the home page. Where visitors may not see the places, they get a wording without the place.',['fn','s3']),
     S('fn-ddb','post','It posts the announcement in the parents\' thread, in words written by code, not by the model.',['fn','chats']),
     S(['fn-live','-u-live'],'announcement','Open chat pages get it live.',['fn','live','users']),
     S('fn-ses','email, if set up','If the stack has a sender address and the coach ticked the box, Amazon SES emails coaches and parents, one copy each.',['fn','ses']),
@@ -483,7 +493,7 @@ const FLOWS=[
     S('model-hlog','masked record','Optional, switched on once per AWS account: what people ask the helper, kept 30 days, with phone numbers, addresses and names masked.',['model','hlog']),
     S(['runner-logs'],'cup numbers','Where the Agentic Cup is on, its two agents write one line for every choice a player makes and for every review: who chose, how long it took, how many tokens. The cup\'s own dashboard is drawn from them. Never a name, never a word of a note.',['runner','coach','logs']),
     S('fn-ddb','caps','The hard stops are the counts the site keeps itself: the helper stops asking the model at its daily cap. The cup has two limits a week, one for the players\' questions and one for reviews, counted in the bucket.',['fn','counters']),
-    S('budget-inbox','budget alert','AWS Budgets emails the first coach at 80% of the monthly budget, and again if the month is heading over it. Past the budget it has the switch turn the paid extras off, and at twice the budget everything (not drawn). Its figures run up to a day behind, so it is the last net. The stops that act within minutes are in the two flows before this one.',['budget','inbox']),
+    S('budget-inbox','budget alert','AWS Budgets emails the first coach at 80% of the monthly budget, and again if the month is heading over it. Past the budget it has the switch turn the paid extras off, and at twice the budget everything (not drawn). Each of these two stops comes once a month. Its figures run up to a day behind, so it is the last net. The stops that act within minutes are in the two flows before this one.',['budget','inbox']),
   ]},
   {id:'deploy',name:'Publish a change',note:'A person says yes before anything changes. No AWS key is stored on GitHub.',steps:[
     S('dev-iam','who is asking','Someone starts the Deploy workflow by hand, from the main branch. An owner can also have it start on every merge. The tests run first. GitHub then proves to AWS which repository is asking.',['dev','iam']),
