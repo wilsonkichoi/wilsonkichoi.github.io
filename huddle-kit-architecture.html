@@ -492,9 +492,9 @@ const FLOWS=[
     S(OUT,'plays to draw','The page draws them like the tap game on the Play page. The film room shows what each player chose, why, and whether the AI or the fixed rules chose. A finished game can also be saved as text, play by play.',['fn','cf','users']),
     S('runner-logs','numbers','The runner logs one line for each choice: numbers and picks. A minute after the game AWS takes its computer away, and nothing is running.',['runner','logs']),
   ]},
-  {id:'cupfriday',name:'Cup: Friday evening',note:'Member against member, five rounds, one table. Nobody has to have a page open. A whole Friday has not run on AWS yet.',steps:[
+  {id:'cupfriday',name:'Cup: Friday evening',note:'Member against member, five rounds, one table. Only teams that were entered for that Friday play. Nobody has to have a page open. A whole Friday has not run on AWS yet.',steps:[
     S('cupticks-cuptimer','tick','Around the weekend an EventBridge rule wakes the cup\'s timer once a minute. It looks at the team\'s own clock and does nothing until Friday, 6 p.m.',['cupticks','cuptimer']),
-    S('cuptimer-s3','lock and draw','At 6 p.m. it locks every team as it stands and draws five rounds. What a member changes after that counts for next week. The computer\'s team fills the gaps.',['cuptimer','s3']),
+    S('cuptimer-s3','lock and draw','At 6 p.m. it locks every team that its member entered for this Friday, as it stands, and draws five rounds. What a member changes after that counts for next week. The computer\'s team fills the gaps.',['cuptimer','s3']),
     S('cuptimer-s3','write the games','It writes a record for each game that is about to start, as the site does for practice.',['cuptimer','s3']),
     S('cuptimer-runner','start two','It asks the match runner for the games by their numbers, two at a time unless the owner set another number. Practice games count too. Rounds start ten minutes apart or later.',['cuptimer','runner']),
     S(['runner-players','-runner-players'],'ten players choose','Each game is played as in practice, but now both teams are AI players that a member coached.',['runner','players']),
