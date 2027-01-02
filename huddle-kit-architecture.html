@@ -461,7 +461,7 @@ const FLOWS=[
     S(['ai-cf','cf-door'],'question + key','It asks the site, with its key. CloudFront sends this to the assistants\' door, a function of its own: CloudFront\'s signature for the site function would take the place of the key. Instead it adds a word, and the door answers nobody who comes without it.',['ai','cf','door']),
     S('door-s3','still on the team?','The door looks up the key, and whether the person is still a parent or a coach. It does that for every call.',['door','s3']),
     S('door-ddb','limits','It counts the call in the counters table.',['door','counters']),
-    S('-door-s3','schedule','It reads what was asked for: dates, places, announcements, and the answers of this person\'s own children. Never the roster, other families, email addresses, photos, chats or team notes.',['s3','door']),
+    S('-door-s3','schedule','It reads what was asked for: dates, places, announcements, and the answers of this person\'s own children. It also gets the team notes, and a team chat only if a coach has opened it to assistants. Never the roster, email addresses, photos or the small groups.',['s3','door']),
     S(['-cf-door','-ai-cf','-u-ai'],'the answer','The assistant says it in its own words. What it read goes to the company that runs it: the page where the person said yes tells them so.',['door','cf','ai','users']),
     S(['u-ai','ai-cf','cf-door'],'"cancel practice"','A coach who ticked the box can ask for a change. The door first only shows what would change, and gives the assistant a code for exactly that.',['users','ai','cf','door']),
     S(['-cf-door','-ai-cf','-u-ai'],'before and after','The assistant shows it to the coach and is told to wait for a yes.',['door','cf','ai','users']),
