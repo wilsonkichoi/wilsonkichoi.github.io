@@ -436,9 +436,9 @@ const FLOWS=[
     S('fn-ses','email, if set up','If the stack has a sender address and the coach ticked the box, Amazon SES emails coaches and parents, one copy each.',['fn','ses']),
     S('ses-inbox','schedule change','Nobody sees another family\'s address. Players and guests are never emailed.',['ses','inbox']),
   ]},
-  // The Agentic Cup. Off in a fresh copy. Its first practice games ran on AWS on 2026-12-31. A whole Friday has not, and its note says so.
+  // The Agentic Cup. Off in a fresh copy. Its first practice games ran on AWS on 2026-12-31. The first whole Friday ran on 2027-01-01, with two members' teams. A full table has not, and its note says so.
   {id:'aiconnect',name:'Connect your own AI assistant',note:'Parents and coaches, with Claude, Gemini or ChatGPT. Off until the stack and a coach have switched it on.',steps:[
-    S('u-ai','the site\'s address','The person adds the site to their own assistant. A page of the site, /assistant, has a button and the steps for each assistant, and a QR code that opens it on a phone.',['users','ai']),
+    S('u-ai','the site\'s address','The person adds the site to their own assistant. A page of the site, /assistant, has that address to copy, a button and the steps for each assistant, and a QR code that opens it on a phone.',['users','ai']),
     S('ai-cf','no key yet','The assistant knocks at /mcp. A CloudFront Function sees that it has no key and answers by itself: "sign in first, and this is where". No other part of the site runs for that.',['ai','cf','stamp']),
     S(['ai-cf','cf-door'],'where to answer?','The assistant says where its answers go. Only the addresses of Claude, Gemini and ChatGPT are taken, so a stranger\'s app cannot use this to ask a parent for a yes.',['ai','cf','door']),
     S(IN,'may it act for you?','The person\'s browser opens a page of the site, where they are signed in as always. It says what the assistant could do and asks for a yes. A coach has to tick one more box before it may change the schedule or post news.',['users','cf','fn']),
@@ -484,7 +484,7 @@ const FLOWS=[
     S(OUT,'plays to draw','The page draws them like the tap game on the Play page. The film room shows what each player chose, why, and whether the AI or the fixed rules chose. A finished game can also be saved as text, play by play.',['fn','cf','users']),
     S('runner-logs','numbers','The runner logs one line for each choice: numbers and picks. A minute after the game AWS takes its computer away, and nothing is running.',['runner','logs']),
   ]},
-  {id:'cupfriday',name:'Cup: Friday evening',note:'Member against member, five rounds, one table. Only teams that were entered for that Friday play. Nobody has to have a page open. A whole Friday has not run on AWS yet.',steps:[
+  {id:'cupfriday',name:'Cup: Friday evening',note:'Member against member, five rounds, one table. Only teams that were entered for that Friday play. Nobody has to have a page open. It has run on AWS with two members\' teams, and not yet with many.',steps:[
     S('cupticks-cuptimer','tick','Around the weekend an EventBridge rule wakes the cup\'s timer once a minute. It looks at the team\'s own clock and does nothing until Friday, 6 p.m.',['cupticks','cuptimer']),
     S('cuptimer-s3','lock and draw','At 6 p.m. it locks every team that its member entered for this Friday, as it stands, and draws five rounds. What a member changes after that counts for next week. The computer\'s team fills the gaps.',['cuptimer','s3']),
     S('cuptimer-s3','write the games','It writes a record for each game that is about to start, as the site does for practice.',['cuptimer','s3']),
